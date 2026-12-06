@@ -119,6 +119,13 @@ flutter run --dart-define-from-file=.env
 level security protects the data. Setup of the Supabase project is
 documented with stage 4.
 
+The web build runs SQLite as WebAssembly. `web/sqlite3.wasm` and
+`web/drift_worker.js` are pinned to the `sqlite3` and `drift` package
+versions in `pubspec.lock`; after upgrading either package, replace the
+files and update `web/web_assets.json` (see
+[ADR-009](DECISIONS.md#adr-009-drift-sqlite-as-the-source-of-truth)). CI
+checks this with `dart run tool/check_web_assets.dart`.
+
 After changing a table, regenerate the database code:
 
 ```bash

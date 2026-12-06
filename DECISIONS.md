@@ -164,6 +164,25 @@ generated migration tests.
 every platform. Generated code (`app_database.g.dart`) is committed so the
 project builds without running build_runner.
 
+**Web storage falls back instead of failing.** Drift picks the best
+browser storage (OPFS or IndexedDB through a shared worker), but a browser
+can report a feature and still block it: in one embedded browser, shared
+workers could not fetch `sqlite3.wasm`, and the demo stayed blank.
+`connection_web.dart` therefore tries each available storage in order,
+checking it with a throwaway database first, and ends with an in-memory
+database. An existing database keeps its storage, so no data is left
+behind. The chosen storage is logged.
+
+**Web files must match the packages.** `web/sqlite3.wasm` must come from the
+same release as the `sqlite3` Dart package in `pubspec.lock` (now 3.9.3,
+from the `sqlite3-3.9.3` release of simolus3/sqlite3.dart), and
+`web/drift_worker.js` from the same `drift` version (now 2.35.4). A
+mismatch builds fine and fails only in the browser. `web/web_assets.json`
+records each file's package version, source and SHA-256, and
+`tool/check_web_assets.dart` checks them against `pubspec.lock` in CI.
+Upgrading either package means replacing the file and updating the
+manifest in the same commit.
+
 ## ADR-010: Money as integer minor units; one currency per account
 
 **Context.** Amounts must add up exactly, and accounts can be in different
