@@ -1,3 +1,4 @@
+import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'palette.dart';
@@ -6,7 +7,7 @@ import 'palette.dart';
 ///
 /// Read with `context.ledgerColors`.
 @immutable
-class LedgerColors extends ThemeExtension<LedgerColors> {
+class LedgerColors extends ThemeExtension<LedgerColors> with Equatable {
   const LedgerColors({
     required this.income,
     required this.incomeContainer,
@@ -26,7 +27,7 @@ class LedgerColors extends ThemeExtension<LedgerColors> {
     warning: Palette.amber700,
     warningContainer: Palette.amber100,
     textMuted: Palette.ink500,
-    categorical: Palette.categorical,
+    categorical: Palette.categoricalLight,
   );
 
   static const dark = LedgerColors(
@@ -37,7 +38,7 @@ class LedgerColors extends ThemeExtension<LedgerColors> {
     warning: Palette.amber300,
     warningContainer: Palette.amber900,
     textMuted: Palette.ink300,
-    categorical: Palette.categorical,
+    categorical: Palette.categoricalDark,
   );
 
   /// Amounts coming in.
@@ -55,8 +56,20 @@ class LedgerColors extends ThemeExtension<LedgerColors> {
   /// Secondary text, still at least 4.5:1 on the surface.
   final Color textMuted;
 
-  /// Chart colours, see [Palette.categorical].
+  /// Chart colours, see [Palette.categoricalLight].
   final List<Color> categorical;
+
+  @override
+  List<Object?> get props => [
+    income,
+    incomeContainer,
+    expense,
+    expenseContainer,
+    warning,
+    warningContainer,
+    textMuted,
+    categorical,
+  ];
 
   @override
   LedgerColors copyWith({

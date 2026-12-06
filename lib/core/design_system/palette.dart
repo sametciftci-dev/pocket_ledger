@@ -43,17 +43,30 @@ abstract final class Palette {
   static const amber100 = Color(0xFFFBEFD2);
   static const amber900 = Color(0xFF3F2A00);
 
-  /// Category colours for charts, in order. Chosen to stay apart for the
-  /// common colour-vision deficiencies; charts also label every segment,
-  /// so colour is never the only signal.
-  static const categorical = <Color>[
+  /// Category colours for charts on light surfaces, in order. Hues stay
+  /// apart for the common colour-vision deficiencies, and each reaches 3:1
+  /// against the surface. Charts also label every segment, so colour is
+  /// never the only signal.
+  static const categoricalLight = <Color>[
     Color(0xFF2F57D6), // blue
-    Color(0xFFE08A1E), // orange
-    Color(0xFF17A17A), // teal
+    Color(0xFFC2690E), // orange
+    Color(0xFF12866A), // teal
     Color(0xFFC2417E), // magenta
     Color(0xFF7A5AF0), // violet
-    Color(0xFF8C9A1E), // olive
-    Color(0xFF2B9BD8), // sky
+    Color(0xFF6F7A12), // olive
+    Color(0xFF1F7FB5), // sky
     Color(0xFFA0522D), // brown
+  ];
+
+  /// The same hues, lighter, for dark surfaces.
+  static const categoricalDark = <Color>[
+    Color(0xFF6F93FF),
+    Color(0xFFF0A040),
+    Color(0xFF35C495),
+    Color(0xFFE57AAE),
+    Color(0xFFA891FF),
+    Color(0xFFB8C640),
+    Color(0xFF5BBDF0),
+    Color(0xFFD98C5F),
   ];
 }
