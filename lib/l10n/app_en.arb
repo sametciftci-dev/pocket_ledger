@@ -1,0 +1,28 @@
+{
+  "@@locale": "en",
+  "appTitle": "Pocket Ledger",
+  "navOverview": "Overview",
+  "navTransactions": "Transactions",
+  "navBudget": "Budget",
+  "navInsights": "Insights",
+  "accountsTitle": "Accounts",
+  "settingsTitle": "Settings",
+  "openAccounts": "Accounts",
+  "openSettings": "Settings",
+  "demoModeBanner": "Demo mode: data stays on this device",
+  "@demoModeBanner": {
+    "description": "Shown when the app runs without a Supabase project."
+  },
+  "emptyOverviewTitle": "Your month at a glance",
+  "emptyOverviewMessage": "Income, spending and budgets will show up here.",
+  "emptyTransactionsTitle": "No transactions yet",
+  "emptyTransactionsMessage": "Add your first income or expense to get started.",
+  "emptyBudgetTitle": "No budget for this month",
+  "emptyBudgetMessage": "Set a limit per category to see how much is left.",
+  "emptyInsightsTitle": "Nothing to chart yet",
+  "emptyInsightsMessage": "Charts appear once you have a few transactions.",
+  "emptyAccountsTitle": "No accounts yet",
+  "emptyAccountsMessage": "Add cash or a bank card to track balances.",
+  "emptySettingsTitle": "Settings",
+  "emptySettingsMessage": "Currency, language, theme and app lock will live here."
+}
