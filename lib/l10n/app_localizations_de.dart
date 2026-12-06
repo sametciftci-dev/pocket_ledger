@@ -552,4 +552,157 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get iconOther => 'Sonstiges';
+
+  @override
+  String get errAuthInvalidCredentials => 'E-Mail oder Passwort ist falsch.';
+
+  @override
+  String get errAuthEmailNotConfirmed =>
+      'Bestätige zuerst deine E-Mail-Adresse über den Link, den wir geschickt haben.';
+
+  @override
+  String get errAuthEmailTaken =>
+      'Mit dieser E-Mail-Adresse gibt es schon ein Konto.';
+
+  @override
+  String get errAuthWeakPassword =>
+      'Wähle ein längeres oder weniger gängiges Passwort.';
+
+  @override
+  String get errAuthInvalidEmail => 'Gib eine gültige E-Mail-Adresse ein.';
+
+  @override
+  String get errAuthSessionExpired =>
+      'Deine Sitzung ist abgelaufen. Melde dich erneut an.';
+
+  @override
+  String get errAuthUnknown =>
+      'Die Anmeldung hat nicht geklappt. Versuche es später noch einmal.';
+
+  @override
+  String get settingsSync => 'Synchronisierung';
+
+  @override
+  String get syncDemoMode =>
+      'Diese Demo speichert ihre Daten auf diesem Gerät. Für die Synchronisierung braucht es ein Supabase-Projekt; die README erklärt die Einrichtung.';
+
+  @override
+  String get syncSignedOutTitle => 'Synchronisierung ist aus';
+
+  @override
+  String get syncSignedOutMessage =>
+      'Melde dich an, um deine Daten auf allen Geräten zu haben. Bis dahin bleiben sie auf diesem Gerät.';
+
+  @override
+  String get syncSignIn => 'Anmelden';
+
+  @override
+  String get syncSignOut => 'Abmelden';
+
+  @override
+  String get syncNow => 'Jetzt synchronisieren';
+
+  @override
+  String syncSignedInAs(String email) {
+    return 'Angemeldet als $email';
+  }
+
+  @override
+  String get syncStatusSyncing => 'Wird synchronisiert …';
+
+  @override
+  String syncStatusLast(String time) {
+    return 'Zuletzt synchronisiert: $time';
+  }
+
+  @override
+  String get syncStatusNever => 'Noch nicht synchronisiert';
+
+  @override
+  String get syncStatusOffline =>
+      'Offline. Änderungen bleiben auf diesem Gerät und werden später gesendet.';
+
+  @override
+  String get syncStatusRejected =>
+      'Der Server hat einige Änderungen nicht angenommen. Sie werden erneut versucht.';
+
+  @override
+  String get syncStatusSignInAgain =>
+      'Melde dich erneut an, um weiter zu synchronisieren.';
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen warten auf das Senden',
+      one: '1 Änderung wartet auf das Senden',
+      zero: 'Keine Änderungen offen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count Änderungen wurden durch neuere von anderen Geräten ersetzt',
+      one: '1 Änderung wurde durch eine neuere von einem anderen Gerät ersetzt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncSignOutTitle => 'Abmelden?';
+
+  @override
+  String get syncSignOutMessage =>
+      'Deine Daten werden von diesem Gerät entfernt. Sie bleiben in deinem Konto und kommen nach der Anmeldung zurück.';
+
+  @override
+  String syncSignOutPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Änderungen wurden noch nicht gesendet und gehen verloren.',
+      one: '1 Änderung wurde noch nicht gesendet und geht verloren.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authSignUpTitle => 'Konto erstellen';
+
+  @override
+  String get authEmail => 'E-Mail';
+
+  @override
+  String get authPassword => 'Passwort';
+
+  @override
+  String authPasswordTooShort(int min) {
+    return 'Verwende mindestens $min Zeichen.';
+  }
+
+  @override
+  String get authToSignUp => 'Noch kein Konto? Jetzt erstellen';
+
+  @override
+  String get authToSignIn => 'Schon ein Konto? Anmelden';
+
+  @override
+  String get authConfirmationSent =>
+      'Sieh in dein Postfach: Bestätige deine Adresse über den Link, den wir geschickt haben, und melde dich dann an.';
+
+  @override
+  String get authLocalDataNote =>
+      'Daten, die schon auf diesem Gerät sind, kommen in dein Konto.';
+
+  @override
+  String get authShowPassword => 'Passwort anzeigen';
+
+  @override
+  String get authHidePassword => 'Passwort verbergen';
 }

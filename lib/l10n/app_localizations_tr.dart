@@ -549,4 +549,151 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get iconOther => 'Diğer';
+
+  @override
+  String get errAuthInvalidCredentials => 'E-posta veya şifre yanlış.';
+
+  @override
+  String get errAuthEmailNotConfirmed =>
+      'Önce gönderdiğimiz bağlantıyla e-posta adresini doğrula.';
+
+  @override
+  String get errAuthEmailTaken => 'Bu e-posta adresiyle bir hesap zaten var.';
+
+  @override
+  String get errAuthWeakPassword =>
+      'Daha uzun ya da daha az yaygın bir şifre seç.';
+
+  @override
+  String get errAuthInvalidEmail => 'Geçerli bir e-posta adresi gir.';
+
+  @override
+  String get errAuthSessionExpired => 'Oturumun sona erdi. Tekrar giriş yap.';
+
+  @override
+  String get errAuthUnknown => 'Giriş yapılamadı. Daha sonra tekrar dene.';
+
+  @override
+  String get settingsSync => 'Senkronizasyon';
+
+  @override
+  String get syncDemoMode =>
+      'Bu demo verilerini bu cihazda tutar. Senkronizasyon için bir Supabase projesi gerekir; kurulumu README\'de anlatılıyor.';
+
+  @override
+  String get syncSignedOutTitle => 'Senkronizasyon kapalı';
+
+  @override
+  String get syncSignedOutMessage =>
+      'Verilerini tüm cihazlarında görmek için giriş yap. O zamana kadar bu cihazda kalır.';
+
+  @override
+  String get syncSignIn => 'Giriş yap';
+
+  @override
+  String get syncSignOut => 'Çıkış yap';
+
+  @override
+  String get syncNow => 'Şimdi senkronize et';
+
+  @override
+  String syncSignedInAs(String email) {
+    return '$email olarak giriş yapıldı';
+  }
+
+  @override
+  String get syncStatusSyncing => 'Senkronize ediliyor…';
+
+  @override
+  String syncStatusLast(String time) {
+    return 'Son senkronizasyon: $time';
+  }
+
+  @override
+  String get syncStatusNever => 'Henüz senkronize edilmedi';
+
+  @override
+  String get syncStatusOffline =>
+      'Çevrimdışı. Değişiklikler bu cihazda tutulur ve sonra gönderilir.';
+
+  @override
+  String get syncStatusRejected =>
+      'Sunucu bazı değişiklikleri kabul etmedi. Tekrar denenecek.';
+
+  @override
+  String get syncStatusSignInAgain =>
+      'Senkronizasyona devam etmek için tekrar giriş yap.';
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count değişiklik gönderilmeyi bekliyor',
+      zero: 'Bekleyen değişiklik yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count değişiklik, başka bir cihazdaki daha yeni sürümle değiştirildi',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncSignOutTitle => 'Çıkış yapılsın mı?';
+
+  @override
+  String get syncSignOutMessage =>
+      'Verilerin bu cihazdan silinir. Hesabında kalır ve giriş yaptığında geri gelir.';
+
+  @override
+  String syncSignOutPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count değişiklik henüz gönderilmedi ve kaybolacak.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authSignUpTitle => 'Hesap oluştur';
+
+  @override
+  String get authEmail => 'E-posta';
+
+  @override
+  String get authPassword => 'Şifre';
+
+  @override
+  String authPasswordTooShort(int min) {
+    return 'En az $min karakter kullan.';
+  }
+
+  @override
+  String get authToSignUp => 'Hesabın yok mu? Oluştur';
+
+  @override
+  String get authToSignIn => 'Zaten hesabın var mı? Giriş yap';
+
+  @override
+  String get authConfirmationSent =>
+      'Gelen kutunu kontrol et: gönderdiğimiz bağlantıyla adresini doğrula, sonra giriş yap.';
+
+  @override
+  String get authLocalDataNote =>
+      'Bu cihazdaki mevcut veriler hesabına eklenir.';
+
+  @override
+  String get authShowPassword => 'Şifreyi göster';
+
+  @override
+  String get authHidePassword => 'Şifreyi gizle';
 }

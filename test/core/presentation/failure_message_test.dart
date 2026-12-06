@@ -13,6 +13,7 @@ void main() {
       const NotFoundFailure('accounts', 'a1'),
       const StorageFailure('disk full'),
       const NetworkFailure(statusCode: 500),
+      for (final reason in AuthFailureReason.values) AuthFailure(reason),
     ];
     for (final locale in AppLocalizations.supportedLocales) {
       final messages = {

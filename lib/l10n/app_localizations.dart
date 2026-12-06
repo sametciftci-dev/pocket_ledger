@@ -1059,6 +1059,222 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Other'**
   String get iconOther;
+
+  /// No description provided for @errAuthInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong email or password.'**
+  String get errAuthInvalidCredentials;
+
+  /// No description provided for @errAuthEmailNotConfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email address first, with the link we sent.'**
+  String get errAuthEmailNotConfirmed;
+
+  /// No description provided for @errAuthEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'An account with this email already exists.'**
+  String get errAuthEmailTaken;
+
+  /// No description provided for @errAuthWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a longer or less common password.'**
+  String get errAuthWeakPassword;
+
+  /// No description provided for @errAuthInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get errAuthInvalidEmail;
+
+  /// No description provided for @errAuthSessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has ended. Sign in again.'**
+  String get errAuthSessionExpired;
+
+  /// No description provided for @errAuthUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing in did not work. Try again later.'**
+  String get errAuthUnknown;
+
+  /// No description provided for @settingsSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get settingsSync;
+
+  /// No description provided for @syncDemoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'This demo keeps its data on this device. Sync needs a Supabase project; the README explains how to set one up.'**
+  String get syncDemoMode;
+
+  /// No description provided for @syncSignedOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is off'**
+  String get syncSignedOutTitle;
+
+  /// No description provided for @syncSignedOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to have your data on all your devices. Until then it stays on this device.'**
+  String get syncSignedOutMessage;
+
+  /// No description provided for @syncSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get syncSignIn;
+
+  /// No description provided for @syncSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get syncSignOut;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
+  /// No description provided for @syncSignedInAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed in as {email}'**
+  String syncSignedInAs(String email);
+
+  /// No description provided for @syncStatusSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get syncStatusSyncing;
+
+  /// time is a formatted date and time, e.g. Dec 6, 2026, 9:41 AM
+  ///
+  /// In en, this message translates to:
+  /// **'Last synced {time}'**
+  String syncStatusLast(String time);
+
+  /// No description provided for @syncStatusNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not synced yet'**
+  String get syncStatusNever;
+
+  /// No description provided for @syncStatusOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Changes are kept on this device and sent later.'**
+  String get syncStatusOffline;
+
+  /// No description provided for @syncStatusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The server did not accept some changes. They will be tried again.'**
+  String get syncStatusRejected;
+
+  /// No description provided for @syncStatusSignInAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in again to continue syncing.'**
+  String get syncStatusSignInAgain;
+
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No changes waiting} =1{1 change waiting to be sent} other{{count} changes waiting to be sent}}'**
+  String syncPending(int count);
+
+  /// No description provided for @syncConflicts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change was replaced by a newer one from another device} other{{count} changes were replaced by newer ones from other devices}}'**
+  String syncConflicts(int count);
+
+  /// No description provided for @syncSignOutTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out?'**
+  String get syncSignOutTitle;
+
+  /// No description provided for @syncSignOutMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data is removed from this device. It stays in your account and comes back when you sign in.'**
+  String get syncSignOutMessage;
+
+  /// No description provided for @syncSignOutPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change has not been sent yet and will be lost.} other{{count} changes have not been sent yet and will be lost.}}'**
+  String syncSignOutPending(int count);
+
+  /// No description provided for @authSignUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get authSignUpTitle;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get authEmail;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get authPassword;
+
+  /// No description provided for @authPasswordTooShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least {min} characters.'**
+  String authPasswordTooShort(int min);
+
+  /// No description provided for @authToSignUp.
+  ///
+  /// In en, this message translates to:
+  /// **'No account yet? Create one'**
+  String get authToSignUp;
+
+  /// No description provided for @authToSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account? Sign in'**
+  String get authToSignIn;
+
+  /// No description provided for @authConfirmationSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Check your inbox: confirm your address with the link we sent, then sign in.'**
+  String get authConfirmationSent;
+
+  /// No description provided for @authLocalDataNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Data already on this device is added to your account.'**
+  String get authLocalDataNote;
+
+  /// No description provided for @authShowPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get authShowPassword;
+
+  /// No description provided for @authHidePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get authHidePassword;
 }
 
 class _AppLocalizationsDelegate

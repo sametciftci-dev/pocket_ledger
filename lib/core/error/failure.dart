@@ -61,3 +61,37 @@ final class NetworkFailure extends Failure {
   @override
   List<Object?> get props => [statusCode, cause];
 }
+
+/// Signing in, signing up or a request that needs a signed-in user failed.
+final class AuthFailure extends Failure {
+  const AuthFailure(this.reason);
+
+  final AuthFailureReason reason;
+
+  @override
+  List<Object?> get props => [reason];
+}
+
+/// Why an [AuthFailure] happened.
+enum AuthFailureReason {
+  /// Wrong email or password.
+  invalidCredentials,
+
+  /// The address has not been confirmed through the email link yet.
+  emailNotConfirmed,
+
+  /// An account with this email already exists.
+  emailTaken,
+
+  /// The server rejected the password as too weak.
+  weakPassword,
+
+  /// The email address is not valid.
+  invalidEmail,
+
+  /// The session ended; the user has to sign in again.
+  sessionExpired,
+
+  /// Any other answer from the auth server.
+  unknown,
+}

@@ -29,4 +29,13 @@ String failureMessage(
   NotFoundFailure() => l10n.errNotFound,
   StorageFailure() => l10n.errStorage,
   NetworkFailure() => l10n.errNetwork,
+  AuthFailure(:final reason) => switch (reason) {
+    AuthFailureReason.invalidCredentials => l10n.errAuthInvalidCredentials,
+    AuthFailureReason.emailNotConfirmed => l10n.errAuthEmailNotConfirmed,
+    AuthFailureReason.emailTaken => l10n.errAuthEmailTaken,
+    AuthFailureReason.weakPassword => l10n.errAuthWeakPassword,
+    AuthFailureReason.invalidEmail => l10n.errAuthInvalidEmail,
+    AuthFailureReason.sessionExpired => l10n.errAuthSessionExpired,
+    AuthFailureReason.unknown => l10n.errAuthUnknown,
+  },
 };

@@ -551,4 +551,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get iconOther => 'Other';
+
+  @override
+  String get errAuthInvalidCredentials => 'Wrong email or password.';
+
+  @override
+  String get errAuthEmailNotConfirmed =>
+      'Confirm your email address first, with the link we sent.';
+
+  @override
+  String get errAuthEmailTaken => 'An account with this email already exists.';
+
+  @override
+  String get errAuthWeakPassword => 'Choose a longer or less common password.';
+
+  @override
+  String get errAuthInvalidEmail => 'Enter a valid email address.';
+
+  @override
+  String get errAuthSessionExpired => 'Your session has ended. Sign in again.';
+
+  @override
+  String get errAuthUnknown => 'Signing in did not work. Try again later.';
+
+  @override
+  String get settingsSync => 'Sync';
+
+  @override
+  String get syncDemoMode =>
+      'This demo keeps its data on this device. Sync needs a Supabase project; the README explains how to set one up.';
+
+  @override
+  String get syncSignedOutTitle => 'Sync is off';
+
+  @override
+  String get syncSignedOutMessage =>
+      'Sign in to have your data on all your devices. Until then it stays on this device.';
+
+  @override
+  String get syncSignIn => 'Sign in';
+
+  @override
+  String get syncSignOut => 'Sign out';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
+  String syncSignedInAs(String email) {
+    return 'Signed in as $email';
+  }
+
+  @override
+  String get syncStatusSyncing => 'Syncing…';
+
+  @override
+  String syncStatusLast(String time) {
+    return 'Last synced $time';
+  }
+
+  @override
+  String get syncStatusNever => 'Not synced yet';
+
+  @override
+  String get syncStatusOffline =>
+      'Offline. Changes are kept on this device and sent later.';
+
+  @override
+  String get syncStatusRejected =>
+      'The server did not accept some changes. They will be tried again.';
+
+  @override
+  String get syncStatusSignInAgain => 'Sign in again to continue syncing.';
+
+  @override
+  String syncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to be sent',
+      one: '1 change waiting to be sent',
+      zero: 'No changes waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String syncConflicts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes were replaced by newer ones from other devices',
+      one: '1 change was replaced by a newer one from another device',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get syncSignOutTitle => 'Sign out?';
+
+  @override
+  String get syncSignOutMessage =>
+      'Your data is removed from this device. It stays in your account and comes back when you sign in.';
+
+  @override
+  String syncSignOutPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes have not been sent yet and will be lost.',
+      one: '1 change has not been sent yet and will be lost.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get authSignUpTitle => 'Create account';
+
+  @override
+  String get authEmail => 'Email';
+
+  @override
+  String get authPassword => 'Password';
+
+  @override
+  String authPasswordTooShort(int min) {
+    return 'Use at least $min characters.';
+  }
+
+  @override
+  String get authToSignUp => 'No account yet? Create one';
+
+  @override
+  String get authToSignIn => 'Already have an account? Sign in';
+
+  @override
+  String get authConfirmationSent =>
+      'Check your inbox: confirm your address with the link we sent, then sign in.';
+
+  @override
+  String get authLocalDataNote =>
+      'Data already on this device is added to your account.';
+
+  @override
+  String get authShowPassword => 'Show password';
+
+  @override
+  String get authHidePassword => 'Hide password';
 }
