@@ -172,6 +172,22 @@ and German ([ADR-017](DECISIONS.md#adr-017-golden-tests-on-macos-only-with-real-
 - **[Web demo](.github/workflows/pages.yml)**: every push to `main` builds
   the web app in demo mode and publishes it to GitHub Pages.
 
+## Known limitations
+
+- **Budget limits in another currency.** A limit keeps the currency it was
+  set in, which is the main currency at that time. After the main currency
+  changes, older limits stay in the old currency: the limit dialog edits
+  them in that currency, and the total budget converts them with the day's
+  rates, so it moves with exchange rates. Changing a limit's currency means
+  removing it and setting it again. Converting spending into a limit's
+  currency has unit tests, but this case has no screen tests yet. Left for
+  a later stage.
+- **No transfers between accounts**, and a transaction always uses its
+  account's currency
+  ([ADR-010](DECISIONS.md#adr-010-money-as-integer-minor-units-one-currency-per-account)).
+- **Daily ECB reference rates**, not the rate a bank charged
+  ([ADR-015](DECISIONS.md#adr-015-exchange-rates-from-frankfurter-cached-for-12-hours)).
+
 ## Development process
 
 > _Draft, to be finalized by the author._
