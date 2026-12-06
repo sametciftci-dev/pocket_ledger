@@ -1,0 +1,12 @@
+{
+  "name": "pocket-ledger-database-tests",
+  "private": true,
+  "type": "module",
+  "description": "Checks the Supabase migrations with PGlite.",
+  "scripts": {
+    "test": "node rls_test.mjs"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.3.16"
+  }
+}
