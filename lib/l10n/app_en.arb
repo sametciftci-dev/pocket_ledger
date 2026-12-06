@@ -24,5 +24,271 @@
   "emptyAccountsTitle": "No accounts yet",
   "emptyAccountsMessage": "Add cash or a bank card to track balances.",
   "emptySettingsTitle": "Settings",
-  "emptySettingsMessage": "Currency, language, theme and app lock will live here."
+  "emptySettingsMessage": "Currency, language, theme and app lock will live here.",
+  "save": "Save",
+  "cancel": "Cancel",
+  "delete": "Delete",
+  "edit": "Edit",
+  "seeAll": "See all",
+  "uncategorized": "Uncategorized",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "addTransaction": "Add transaction",
+  "archived": "Archived",
+  "archive": "Archive",
+  "unarchive": "Restore",
+  "overviewIncome": "Income",
+  "overviewSpending": "Spending",
+  "overviewNet": "Left this month",
+  "overviewBalance": "Total balance",
+  "overviewAccountCount": "{count, plural, =0{No accounts} =1{1 account} other{{count} accounts}}",
+  "@overviewAccountCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "overviewBudget": "Budget",
+  "overviewRecent": "Recent",
+  "overviewNoRecent": "No transactions this month yet.",
+  "budgetLeft": "{amount} left",
+  "@budgetLeft": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetOver": "{amount} over",
+  "@budgetOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetSpentOf": "{spent} of {limit}",
+  "@budgetSpentOf": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "budgetSpent": "{amount} spent",
+  "@budgetSpent": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "ratesFrom": "Converted at ECB reference rates of {date}.",
+  "@ratesFrom": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ratesStale": "Offline: using rates of {date}.",
+  "@ratesStale": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "ratesMissing": "Amounts in other currencies are left out until exchange rates can be loaded.",
+  "approx": "approx.",
+  "searchHint": "Search notes",
+  "filterAll": "All",
+  "filterIncome": "Income",
+  "filterExpense": "Expenses",
+  "filterAllAccounts": "All accounts",
+  "noResultsTitle": "No matches",
+  "noResultsMessage": "Try another search or remove a filter.",
+  "clearFilters": "Clear filters",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "transactionDeleted": "Transaction deleted",
+  "transactionSaved": "Transaction saved",
+  "newTransaction": "New transaction",
+  "editTransaction": "Edit transaction",
+  "kindExpense": "Expense",
+  "kindIncome": "Income",
+  "fieldAmount": "Amount",
+  "fieldAccount": "Account",
+  "fieldCategory": "Category",
+  "fieldDate": "Date",
+  "fieldNote": "Note",
+  "fieldNoteHint": "Optional",
+  "deleteTransactionTitle": "Delete this transaction?",
+  "deleteTransactionMessage": "It is removed from all totals.",
+  "transactionNotFound": "This transaction no longer exists.",
+  "needAccountFirst": "Add an account first, then record transactions on it.",
+  "errNameEmpty": "Enter a name.",
+  "errNameTooLong": "Use at most {max} characters.",
+  "@errNameTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errAmountNotPositive": "Enter an amount above zero.",
+  "errAmountTooLarge": "This amount is too large.",
+  "errNoteTooLong": "Notes can have at most {max} characters.",
+  "@errNoteTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errUnknownAccount": "Choose an account.",
+  "errUnknownCategory": "Choose a category.",
+  "errCategoryKindMismatch": "This category is for the other kind of entry.",
+  "errCurrencyMismatch": "The currency must match the account's currency.",
+  "errNotFound": "This item no longer exists.",
+  "errStorage": "Could not save on this device. Please try again.",
+  "errNetwork": "No connection. Please try again later.",
+  "addAccount": "Add account",
+  "editAccount": "Edit account",
+  "accountName": "Name",
+  "accountType": "Type",
+  "accountTypeCash": "Cash",
+  "accountTypeCard": "Card",
+  "accountCurrency": "Currency",
+  "openingBalance": "Opening balance",
+  "accountsTotal": "Total in {currency}",
+  "@accountsTotal": {
+    "placeholders": {
+      "currency": {
+        "type": "String"
+      }
+    }
+  },
+  "currencyLocked": "The currency cannot change once the account has transactions.",
+  "deleteAccountTitle": "Delete {name}?",
+  "@deleteAccountTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteAccountMessage": "This also deletes all its transactions. To keep them, archive the account instead.",
+  "setLimit": "Set limit",
+  "removeLimit": "Remove limit",
+  "limitFor": "Limit for {category}",
+  "@limitFor": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "limitAmount": "Monthly limit",
+  "noLimit": "No limit",
+  "copyLastMonth": "Copy last month",
+  "copiedLimits": "{count, plural, =0{Nothing to copy} =1{1 limit copied} other{{count} limits copied}}",
+  "@copiedLimits": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "budgetTotal": "Total budget",
+  "budgetWithoutLimit": "Without a limit",
+  "manageCategories": "Categories",
+  "addCategory": "Add category",
+  "editCategory": "Edit category",
+  "categoryName": "Name",
+  "categoryIcon": "Icon",
+  "categoryColor": "Colour",
+  "deleteCategoryTitle": "Delete {name}?",
+  "@deleteCategoryTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteCategoryMessage": "Its transactions stay and show as uncategorized. Its budget limits are removed.",
+  "budgetLimitWarning": "Close to the limit",
+  "budgetLimitOver": "Over the limit",
+  "insightsByCategory": "Spending by category",
+  "insightsSixMonths": "Last six months",
+  "insightsDaily": "Spending per day",
+  "legendIncome": "Income",
+  "legendExpense": "Spending",
+  "chartCategorySummary": "Spending by category. Largest: {name}, {amount}, {percent} percent.",
+  "@chartCategorySummary": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "chartMonthSummary": "{month}: income {income}, spending {expense}.",
+  "@chartMonthSummary": {
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "income": {
+        "type": "String"
+      },
+      "expense": {
+        "type": "String"
+      }
+    }
+  },
+  "chartDailySummary": "Highest spending: {amount} on {date}.",
+  "@chartDailySummary": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "percentOfTotal": "{percent}%",
+  "@percentOfTotal": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "demoGroceries": "Groceries",
+  "demoEatingOut": "Eating out",
+  "demoTransport": "Transport",
+  "demoHousing": "Rent",
+  "demoUtilities": "Utilities",
+  "demoShopping": "Shopping",
+  "demoHealth": "Health",
+  "demoEntertainment": "Entertainment",
+  "demoSalary": "Salary",
+  "demoSideIncome": "Side income",
+  "demoWallet": "Wallet",
+  "demoDebitCard": "Debit card",
+  "demoTravelCard": "Travel card",
+  "demoNoteSalary": "Monthly salary",
+  "demoNotePass": "Monthly pass",
+  "demoNoteStreaming": "Streaming"
 }

@@ -80,4 +80,425 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get emptySettingsMessage =>
       'Para birimi, dil, tema ve uygulama kilidi burada olacak.';
+
+  @override
+  String get save => 'Kaydet';
+
+  @override
+  String get cancel => 'Vazgeç';
+
+  @override
+  String get delete => 'Sil';
+
+  @override
+  String get edit => 'Düzenle';
+
+  @override
+  String get seeAll => 'Tümünü gör';
+
+  @override
+  String get uncategorized => 'Kategorisiz';
+
+  @override
+  String get previousMonth => 'Önceki ay';
+
+  @override
+  String get nextMonth => 'Sonraki ay';
+
+  @override
+  String get addTransaction => 'İşlem ekle';
+
+  @override
+  String get archived => 'Arşivlendi';
+
+  @override
+  String get archive => 'Arşivle';
+
+  @override
+  String get unarchive => 'Geri al';
+
+  @override
+  String get overviewIncome => 'Gelir';
+
+  @override
+  String get overviewSpending => 'Harcama';
+
+  @override
+  String get overviewNet => 'Bu ay kalan';
+
+  @override
+  String get overviewBalance => 'Toplam bakiye';
+
+  @override
+  String overviewAccountCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hesap',
+      zero: 'Hesap yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewBudget => 'Bütçe';
+
+  @override
+  String get overviewRecent => 'Son işlemler';
+
+  @override
+  String get overviewNoRecent => 'Bu ay henüz işlem yok.';
+
+  @override
+  String budgetLeft(String amount) {
+    return '$amount kaldı';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return '$amount aşıldı';
+  }
+
+  @override
+  String budgetSpentOf(String spent, String limit) {
+    return '$limit limitin $spent kadarı';
+  }
+
+  @override
+  String budgetSpent(String amount) {
+    return '$amount harcandı';
+  }
+
+  @override
+  String ratesFrom(String date) {
+    return '$date tarihli ECB referans kurlarıyla çevrildi.';
+  }
+
+  @override
+  String ratesStale(String date) {
+    return 'Çevrimdışı: $date kurları kullanılıyor.';
+  }
+
+  @override
+  String get ratesMissing =>
+      'Döviz kurları yüklenene kadar diğer para birimlerindeki tutarlar dahil edilmiyor.';
+
+  @override
+  String get approx => 'yaklaşık';
+
+  @override
+  String get searchHint => 'Notlarda ara';
+
+  @override
+  String get filterAll => 'Tümü';
+
+  @override
+  String get filterIncome => 'Gelir';
+
+  @override
+  String get filterExpense => 'Gider';
+
+  @override
+  String get filterAllAccounts => 'Tüm hesaplar';
+
+  @override
+  String get noResultsTitle => 'Sonuç yok';
+
+  @override
+  String get noResultsMessage =>
+      'Başka bir arama deneyin ya da bir filtreyi kaldırın.';
+
+  @override
+  String get clearFilters => 'Filtreleri temizle';
+
+  @override
+  String get today => 'Bugün';
+
+  @override
+  String get yesterday => 'Dün';
+
+  @override
+  String get transactionDeleted => 'İşlem silindi';
+
+  @override
+  String get transactionSaved => 'İşlem kaydedildi';
+
+  @override
+  String get newTransaction => 'Yeni işlem';
+
+  @override
+  String get editTransaction => 'İşlemi düzenle';
+
+  @override
+  String get kindExpense => 'Gider';
+
+  @override
+  String get kindIncome => 'Gelir';
+
+  @override
+  String get fieldAmount => 'Tutar';
+
+  @override
+  String get fieldAccount => 'Hesap';
+
+  @override
+  String get fieldCategory => 'Kategori';
+
+  @override
+  String get fieldDate => 'Tarih';
+
+  @override
+  String get fieldNote => 'Not';
+
+  @override
+  String get fieldNoteHint => 'İsteğe bağlı';
+
+  @override
+  String get deleteTransactionTitle => 'Bu işlem silinsin mi?';
+
+  @override
+  String get deleteTransactionMessage => 'Tüm toplamlardan çıkarılır.';
+
+  @override
+  String get transactionNotFound => 'Bu işlem artık yok.';
+
+  @override
+  String get needAccountFirst =>
+      'Önce bir hesap ekleyin, sonra işlemleri ona kaydedin.';
+
+  @override
+  String get errNameEmpty => 'Bir ad girin.';
+
+  @override
+  String errNameTooLong(int max) {
+    return 'En fazla $max karakter kullanın.';
+  }
+
+  @override
+  String get errAmountNotPositive => 'Sıfırdan büyük bir tutar girin.';
+
+  @override
+  String get errAmountTooLarge => 'Bu tutar çok büyük.';
+
+  @override
+  String errNoteTooLong(int max) {
+    return 'Notlar en fazla $max karakter olabilir.';
+  }
+
+  @override
+  String get errUnknownAccount => 'Bir hesap seçin.';
+
+  @override
+  String get errUnknownCategory => 'Bir kategori seçin.';
+
+  @override
+  String get errCategoryKindMismatch => 'Bu kategori diğer işlem türüne ait.';
+
+  @override
+  String get errCurrencyMismatch =>
+      'Para birimi hesabın para birimiyle aynı olmalı.';
+
+  @override
+  String get errNotFound => 'Bu kayıt artık yok.';
+
+  @override
+  String get errStorage => 'Bu cihaza kaydedilemedi. Lütfen tekrar deneyin.';
+
+  @override
+  String get errNetwork => 'Bağlantı yok. Lütfen daha sonra tekrar deneyin.';
+
+  @override
+  String get addAccount => 'Hesap ekle';
+
+  @override
+  String get editAccount => 'Hesabı düzenle';
+
+  @override
+  String get accountName => 'Ad';
+
+  @override
+  String get accountType => 'Tür';
+
+  @override
+  String get accountTypeCash => 'Nakit';
+
+  @override
+  String get accountTypeCard => 'Kart';
+
+  @override
+  String get accountCurrency => 'Para birimi';
+
+  @override
+  String get openingBalance => 'Açılış bakiyesi';
+
+  @override
+  String accountsTotal(String currency) {
+    return '$currency cinsinden toplam';
+  }
+
+  @override
+  String get currencyLocked =>
+      'Hesapta işlem olduktan sonra para birimi değiştirilemez.';
+
+  @override
+  String deleteAccountTitle(String name) {
+    return '$name silinsin mi?';
+  }
+
+  @override
+  String get deleteAccountMessage =>
+      'Bu, hesabın tüm işlemlerini de siler. Saklamak için hesabı arşivleyin.';
+
+  @override
+  String get setLimit => 'Limit belirle';
+
+  @override
+  String get removeLimit => 'Limiti kaldır';
+
+  @override
+  String limitFor(String category) {
+    return '$category için limit';
+  }
+
+  @override
+  String get limitAmount => 'Aylık limit';
+
+  @override
+  String get noLimit => 'Limit yok';
+
+  @override
+  String get copyLastMonth => 'Geçen ayı kopyala';
+
+  @override
+  String copiedLimits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count limit kopyalandı',
+      zero: 'Kopyalanacak limit yok',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetTotal => 'Toplam bütçe';
+
+  @override
+  String get budgetWithoutLimit => 'Limitsiz';
+
+  @override
+  String get manageCategories => 'Kategoriler';
+
+  @override
+  String get addCategory => 'Kategori ekle';
+
+  @override
+  String get editCategory => 'Kategoriyi düzenle';
+
+  @override
+  String get categoryName => 'Ad';
+
+  @override
+  String get categoryIcon => 'Simge';
+
+  @override
+  String get categoryColor => 'Renk';
+
+  @override
+  String deleteCategoryTitle(String name) {
+    return '$name silinsin mi?';
+  }
+
+  @override
+  String get deleteCategoryMessage =>
+      'İşlemleri kalır ve kategorisiz görünür. Bütçe limitleri kaldırılır.';
+
+  @override
+  String get budgetLimitWarning => 'Limite yakın';
+
+  @override
+  String get budgetLimitOver => 'Limit aşıldı';
+
+  @override
+  String get insightsByCategory => 'Kategoriye göre harcama';
+
+  @override
+  String get insightsSixMonths => 'Son altı ay';
+
+  @override
+  String get insightsDaily => 'Günlük harcama';
+
+  @override
+  String get legendIncome => 'Gelir';
+
+  @override
+  String get legendExpense => 'Harcama';
+
+  @override
+  String chartCategorySummary(String name, String amount, int percent) {
+    return 'Kategoriye göre harcama. En büyük: $name, $amount, yüzde $percent.';
+  }
+
+  @override
+  String chartMonthSummary(String month, String income, String expense) {
+    return '$month: gelir $income, harcama $expense.';
+  }
+
+  @override
+  String chartDailySummary(String amount, String date) {
+    return 'En yüksek harcama: $date tarihinde $amount.';
+  }
+
+  @override
+  String percentOfTotal(int percent) {
+    return '%$percent';
+  }
+
+  @override
+  String get demoGroceries => 'Market';
+
+  @override
+  String get demoEatingOut => 'Dışarıda yemek';
+
+  @override
+  String get demoTransport => 'Ulaşım';
+
+  @override
+  String get demoHousing => 'Kira';
+
+  @override
+  String get demoUtilities => 'Faturalar';
+
+  @override
+  String get demoShopping => 'Alışveriş';
+
+  @override
+  String get demoHealth => 'Sağlık';
+
+  @override
+  String get demoEntertainment => 'Eğlence';
+
+  @override
+  String get demoSalary => 'Maaş';
+
+  @override
+  String get demoSideIncome => 'Ek gelir';
+
+  @override
+  String get demoWallet => 'Cüzdan';
+
+  @override
+  String get demoDebitCard => 'Banka kartı';
+
+  @override
+  String get demoTravelCard => 'Seyahat kartı';
+
+  @override
+  String get demoNoteSalary => 'Aylık maaş';
+
+  @override
+  String get demoNotePass => 'Aylık abonman';
+
+  @override
+  String get demoNoteStreaming => 'Dijital yayın aboneliği';
 }

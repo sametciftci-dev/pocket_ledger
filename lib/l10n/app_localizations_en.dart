@@ -80,4 +80,427 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get emptySettingsMessage =>
       'Currency, language, theme and app lock will live here.';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get uncategorized => 'Uncategorized';
+
+  @override
+  String get previousMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get addTransaction => 'Add transaction';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get unarchive => 'Restore';
+
+  @override
+  String get overviewIncome => 'Income';
+
+  @override
+  String get overviewSpending => 'Spending';
+
+  @override
+  String get overviewNet => 'Left this month';
+
+  @override
+  String get overviewBalance => 'Total balance';
+
+  @override
+  String overviewAccountCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts',
+      one: '1 account',
+      zero: 'No accounts',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get overviewBudget => 'Budget';
+
+  @override
+  String get overviewRecent => 'Recent';
+
+  @override
+  String get overviewNoRecent => 'No transactions this month yet.';
+
+  @override
+  String budgetLeft(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String budgetOver(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String budgetSpentOf(String spent, String limit) {
+    return '$spent of $limit';
+  }
+
+  @override
+  String budgetSpent(String amount) {
+    return '$amount spent';
+  }
+
+  @override
+  String ratesFrom(String date) {
+    return 'Converted at ECB reference rates of $date.';
+  }
+
+  @override
+  String ratesStale(String date) {
+    return 'Offline: using rates of $date.';
+  }
+
+  @override
+  String get ratesMissing =>
+      'Amounts in other currencies are left out until exchange rates can be loaded.';
+
+  @override
+  String get approx => 'approx.';
+
+  @override
+  String get searchHint => 'Search notes';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterIncome => 'Income';
+
+  @override
+  String get filterExpense => 'Expenses';
+
+  @override
+  String get filterAllAccounts => 'All accounts';
+
+  @override
+  String get noResultsTitle => 'No matches';
+
+  @override
+  String get noResultsMessage => 'Try another search or remove a filter.';
+
+  @override
+  String get clearFilters => 'Clear filters';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get transactionDeleted => 'Transaction deleted';
+
+  @override
+  String get transactionSaved => 'Transaction saved';
+
+  @override
+  String get newTransaction => 'New transaction';
+
+  @override
+  String get editTransaction => 'Edit transaction';
+
+  @override
+  String get kindExpense => 'Expense';
+
+  @override
+  String get kindIncome => 'Income';
+
+  @override
+  String get fieldAmount => 'Amount';
+
+  @override
+  String get fieldAccount => 'Account';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldDate => 'Date';
+
+  @override
+  String get fieldNote => 'Note';
+
+  @override
+  String get fieldNoteHint => 'Optional';
+
+  @override
+  String get deleteTransactionTitle => 'Delete this transaction?';
+
+  @override
+  String get deleteTransactionMessage => 'It is removed from all totals.';
+
+  @override
+  String get transactionNotFound => 'This transaction no longer exists.';
+
+  @override
+  String get needAccountFirst =>
+      'Add an account first, then record transactions on it.';
+
+  @override
+  String get errNameEmpty => 'Enter a name.';
+
+  @override
+  String errNameTooLong(int max) {
+    return 'Use at most $max characters.';
+  }
+
+  @override
+  String get errAmountNotPositive => 'Enter an amount above zero.';
+
+  @override
+  String get errAmountTooLarge => 'This amount is too large.';
+
+  @override
+  String errNoteTooLong(int max) {
+    return 'Notes can have at most $max characters.';
+  }
+
+  @override
+  String get errUnknownAccount => 'Choose an account.';
+
+  @override
+  String get errUnknownCategory => 'Choose a category.';
+
+  @override
+  String get errCategoryKindMismatch =>
+      'This category is for the other kind of entry.';
+
+  @override
+  String get errCurrencyMismatch =>
+      'The currency must match the account\'s currency.';
+
+  @override
+  String get errNotFound => 'This item no longer exists.';
+
+  @override
+  String get errStorage => 'Could not save on this device. Please try again.';
+
+  @override
+  String get errNetwork => 'No connection. Please try again later.';
+
+  @override
+  String get addAccount => 'Add account';
+
+  @override
+  String get editAccount => 'Edit account';
+
+  @override
+  String get accountName => 'Name';
+
+  @override
+  String get accountType => 'Type';
+
+  @override
+  String get accountTypeCash => 'Cash';
+
+  @override
+  String get accountTypeCard => 'Card';
+
+  @override
+  String get accountCurrency => 'Currency';
+
+  @override
+  String get openingBalance => 'Opening balance';
+
+  @override
+  String accountsTotal(String currency) {
+    return 'Total in $currency';
+  }
+
+  @override
+  String get currencyLocked =>
+      'The currency cannot change once the account has transactions.';
+
+  @override
+  String deleteAccountTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteAccountMessage =>
+      'This also deletes all its transactions. To keep them, archive the account instead.';
+
+  @override
+  String get setLimit => 'Set limit';
+
+  @override
+  String get removeLimit => 'Remove limit';
+
+  @override
+  String limitFor(String category) {
+    return 'Limit for $category';
+  }
+
+  @override
+  String get limitAmount => 'Monthly limit';
+
+  @override
+  String get noLimit => 'No limit';
+
+  @override
+  String get copyLastMonth => 'Copy last month';
+
+  @override
+  String copiedLimits(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count limits copied',
+      one: '1 limit copied',
+      zero: 'Nothing to copy',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get budgetTotal => 'Total budget';
+
+  @override
+  String get budgetWithoutLimit => 'Without a limit';
+
+  @override
+  String get manageCategories => 'Categories';
+
+  @override
+  String get addCategory => 'Add category';
+
+  @override
+  String get editCategory => 'Edit category';
+
+  @override
+  String get categoryName => 'Name';
+
+  @override
+  String get categoryIcon => 'Icon';
+
+  @override
+  String get categoryColor => 'Colour';
+
+  @override
+  String deleteCategoryTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteCategoryMessage =>
+      'Its transactions stay and show as uncategorized. Its budget limits are removed.';
+
+  @override
+  String get budgetLimitWarning => 'Close to the limit';
+
+  @override
+  String get budgetLimitOver => 'Over the limit';
+
+  @override
+  String get insightsByCategory => 'Spending by category';
+
+  @override
+  String get insightsSixMonths => 'Last six months';
+
+  @override
+  String get insightsDaily => 'Spending per day';
+
+  @override
+  String get legendIncome => 'Income';
+
+  @override
+  String get legendExpense => 'Spending';
+
+  @override
+  String chartCategorySummary(String name, String amount, int percent) {
+    return 'Spending by category. Largest: $name, $amount, $percent percent.';
+  }
+
+  @override
+  String chartMonthSummary(String month, String income, String expense) {
+    return '$month: income $income, spending $expense.';
+  }
+
+  @override
+  String chartDailySummary(String amount, String date) {
+    return 'Highest spending: $amount on $date.';
+  }
+
+  @override
+  String percentOfTotal(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get demoGroceries => 'Groceries';
+
+  @override
+  String get demoEatingOut => 'Eating out';
+
+  @override
+  String get demoTransport => 'Transport';
+
+  @override
+  String get demoHousing => 'Rent';
+
+  @override
+  String get demoUtilities => 'Utilities';
+
+  @override
+  String get demoShopping => 'Shopping';
+
+  @override
+  String get demoHealth => 'Health';
+
+  @override
+  String get demoEntertainment => 'Entertainment';
+
+  @override
+  String get demoSalary => 'Salary';
+
+  @override
+  String get demoSideIncome => 'Side income';
+
+  @override
+  String get demoWallet => 'Wallet';
+
+  @override
+  String get demoDebitCard => 'Debit card';
+
+  @override
+  String get demoTravelCard => 'Travel card';
+
+  @override
+  String get demoNoteSalary => 'Monthly salary';
+
+  @override
+  String get demoNotePass => 'Monthly pass';
+
+  @override
+  String get demoNoteStreaming => 'Streaming';
 }
