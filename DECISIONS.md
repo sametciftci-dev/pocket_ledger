@@ -141,3 +141,121 @@ the platform keystore via flutter_secure_storage.
 **What would change the decision.** A requirement to protect data on
 rooted or jailbroken devices, on unencrypted backups, or a compliance rule.
 The change would be contained in the database setup in the data layer.
+
+## ADR-009: Drift (SQLite) as the source of truth
+
+**Context.** The app must work fully offline on iOS, Android and the web,
+with queries such as sums per month and category.
+
+**Decision.** Drift on SQLite. The UI reads only from the local database,
+through repository streams (`watch...`), and every write goes there first;
+sync (stage 4) copies changes to and from Supabase in the background. On
+the web, SQLite runs as WebAssembly in a worker (`web/sqlite3.wasm`,
+`web/drift_worker.js`). Tests use an in-memory database.
+
+All tables are declared in `lib/core/database/tables.dart`, not in the
+features: the schema, its migrations and sync deal with all tables
+together. Tables have no foreign keys, because during sync a transaction
+can arrive before its account; repositories check references on save.
+A schema snapshot is kept in `drift_schemas/` so later versions get
+generated migration tests.
+
+**Consequences.** Typed queries, reactive streams and the same SQL on
+every platform. Generated code (`app_database.g.dart`) is committed so the
+project builds without running build_runner.
+
+## ADR-010: Money as integer minor units; one currency per account
+
+**Context.** Amounts must add up exactly, and accounts can be in different
+currencies.
+
+**Decision.**
+- `Money` holds an `int` of minor units (cents) and a `Currency`; never a
+  `double`. Combining two currencies throws, because it is a bug.
+- A transaction is always in its account's currency; the repository
+  rejects anything else. Paying abroad with a euro card is entered in
+  euros, as the bank charges it. A separate travel account can hold
+  dollars.
+- Sums over several currencies are collected in a `MoneyBag` (amount per
+  currency) and converted once, with the day's rates, when shown in the
+  main currency. Conversion rounds half away from zero to the minor unit.
+
+**Consequences.** Totals are exact per currency; a converted total is
+labelled as approximate by the UI. Transfers between accounts and
+per-transaction currencies are out of scope for this version.
+
+## ADR-011: Calendar dates, not timestamps, for transactions
+
+**Context.** A purchase on 5 December should stay on 5 December when the
+phone changes time zone, and budgets are per calendar month.
+
+**Decision.** Transactions store the local calendar date as an integer
+`yyyymmdd` (`LocalDate`); budgets store the month as `yyyymm`
+(`YearMonth`). Technical timestamps (`created_at`, `updated_at`,
+`deleted_at`) are UTC milliseconds.
+
+**Consequences.** Month and day filters are integer ranges that use an
+index. The time of day of a purchase is not recorded.
+
+## ADR-012: Result and Failure instead of exceptions at layer boundaries
+
+**Context.** The UI must show meaningful errors, and blocs should not need
+`try`/`catch` around every call.
+
+**Decision.** Repository writes and one-off reads return a sealed
+`Result<T>`: `Ok(value)` or `Err(failure)`. `Failure` is a sealed hierarchy:
+`ValidationFailure` (with a `ValidationIssue`), `NotFoundFailure`,
+`StorageFailure`, `NetworkFailure`. Database exceptions are caught at the
+repository boundary (`AppDatabase.guard`). Programming errors, such as
+mixing currencies, still throw. Streams do not wrap values in `Result`.
+
+**Consequences.** `switch` over `Result` and `Failure` is checked for
+completeness by the compiler, so a new failure kind shows every place that
+must handle it. The presentation layer maps each failure to a translated
+message (stage 3).
+
+## ADR-013: The outbox is written in the same transaction as the record
+
+**Context.** Offline changes must reach the server later, and no change
+may be lost if the app is killed.
+
+**Decision.** Every repository write updates the record and inserts its
+`(entity, record_id)` into the `outbox` table inside one database
+transaction. The outbox has one row per record, not per change: saving a
+record three times offline sends its latest state once. Deletes are soft
+(`deleted_at` set), so they sync like any other change. The sync engine
+(stage 4) reads the outbox, pushes the rows and removes the entries.
+
+**Consequences.** Either both the change and its outbox entry are saved,
+or neither. Tombstones stay in the table; they are small and could be
+purged after sync if needed.
+
+## ADR-014: Budget limit ids derived from category and month
+
+**Context.** Two devices offline could both set a limit for Groceries in
+December. With random ids, sync would create two rows for the same thing.
+
+**Decision.** A budget limit's id is a UUID v5 of
+`budget:<category id>:<yyyymm>`. Both devices write the same record, and
+last-writer-wins keeps the newer value.
+
+**Consequences.** No duplicate limits and no unique index that sync could
+violate. Removing and setting a limit again revives the same record.
+
+## ADR-015: Exchange rates from Frankfurter, cached for 12 hours
+
+**Context.** Converting needs rates; the spec asks for a free service
+without a key, with caching.
+
+**Decision.** The Frankfurter API (European Central Bank reference rates,
+published once per working day). The app fetches all supported currencies
+against the euro in one request and converts between any two through the
+euro. Rates are cached in the database and reused for 12 hours. If a
+refresh fails, cached rates are returned marked stale, and the UI shows
+their date; with no cache the result is a `NetworkFailure`. Supported
+currencies are those the ECB publishes: EUR, USD, GBP, CHF, TRY, PLN, SEK
+and JPY.
+
+**Consequences.** Works offline after the first start with a connection.
+Rates are daily reference rates, not the rate a bank charged; the UI says
+so.
