@@ -150,8 +150,14 @@ void main() {
     testWidgets('filters by account', (tester) async {
       await pumpSample(tester);
       await tapTab(tester, 'Transactions');
-      await tester.ensureVisible(find.text('All accounts'));
-      await tester.pumpAndSettle();
+      // On a phone the chip is fully on screen without scrolling.
+      final chip = tester.getRect(
+        find.ancestor(
+          of: find.text('All accounts'),
+          matching: find.byType(FilterChip),
+        ),
+      );
+      expect(chip.right, lessThanOrEqualTo(390 - 16));
       await tester.tap(find.text('All accounts'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Travel').last);
@@ -299,7 +305,7 @@ void main() {
       await tester.tap(find.text('Add category'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Pets');
-      await tester.tap(find.byTooltip('pets'));
+      await tester.tap(find.byTooltip('Pets'));
       await tester.tap(find.text('Save'));
       await tester.pumpAndSettle();
       expect(find.text('Pets'), findsOneWidget);

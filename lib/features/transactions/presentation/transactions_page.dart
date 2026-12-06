@@ -117,29 +117,25 @@ class _HeaderState extends State<_Header> {
             },
           ),
           const SizedBox(height: Space.sm),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                for (final (value, label) in [
-                  (null, l10n.filterAll),
-                  (EntryKind.expense, l10n.filterExpense),
-                  (EntryKind.income, l10n.filterIncome),
-                ]) ...[
-                  ChoiceChip(
-                    label: Text(label),
-                    selected: kind == value,
-                    onSelected: (_) => bloc.add(KindFilterChanged(value)),
-                  ),
-                  const SizedBox(width: Space.sm),
-                ],
-                if (state.accounts.length > 1)
-                  _AccountFilter(
-                    selected: state.filter.accountId,
-                    state: state,
-                  ),
-              ],
-            ),
+          // Wraps instead of scrolling sideways, so every filter is
+          // visible at any width and text size.
+          Wrap(
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              for (final (value, label) in [
+                (null, l10n.filterAll),
+                (EntryKind.expense, l10n.filterExpense),
+                (EntryKind.income, l10n.filterIncome),
+              ])
+                ChoiceChip(
+                  label: Text(label),
+                  selected: kind == value,
+                  onSelected: (_) => bloc.add(KindFilterChanged(value)),
+                ),
+              if (state.accounts.length > 1)
+                _AccountFilter(selected: state.filter.accountId, state: state),
+            ],
           ),
           const SizedBox(height: Space.sm),
         ],
