@@ -1,17 +1,145 @@
-# pocket_ledger
+# Pocket Ledger
 
-Offline-first personal finance app: accounts, budgets, multi-currency, Supabase sync.
+[![CI](https://github.com/sametciftci-dev/pocket_ledger/actions/workflows/ci.yml/badge.svg)](https://github.com/sametciftci-dev/pocket_ledger/actions/workflows/ci.yml)
+![coverage](https://raw.githubusercontent.com/sametciftci-dev/pocket_ledger/badges/coverage.svg)
+[![Web demo](https://github.com/sametciftci-dev/pocket_ledger/actions/workflows/pages.yml/badge.svg)](https://sametciftci-dev.github.io/pocket_ledger/)
 
-## Getting Started
+**[Live demo →](https://sametciftci-dev.github.io/pocket_ledger/)** (web build in
+demo mode: sample data, stays in your browser)
 
-This project is a starting point for a Flutter application.
+An offline-first personal finance app for iOS, Android and the web, built
+with Flutter: accounts, income and expenses, monthly budgets per category,
+charts, several currencies, and sync with Supabase when there is a
+connection.
 
-A few resources to get you started if this is your first Flutter project:
+> **Status: in development.** Stage 1 of 6 is done: project structure,
+> design system, navigation shell, CI and the web demo pipeline. The
+> screens below the tabs are placeholders until stage 3; screenshots follow
+> then.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## What this project demonstrates
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Area | How | Status |
+| --- | --- | --- |
+| Architecture | Clean Architecture per feature (data / domain / presentation), shared code in `core/` | Structure in place |
+| State management | flutter_bloc: Bloc for event-heavy flows, Cubit for simple state | Stage 3 |
+| Dependency injection | get_it, wired by hand in one file ([ADR-003](DECISIONS.md#adr-003-get_it-wired-by-hand-no-injectable)) | In place |
+| Navigation | go_router, `StatefulShellRoute` with four tabs; bottom bar on phones, rail on wide screens | Done |
+| Design system | Tokens, explicit light and dark colour roles, type scale, shared components | Done |
+| Accessibility | WCAG AA contrast checked by a unit test, 200% text scale tested, tap target and label guidelines tested | Done for the shell |
+| Localization | English, German, Turkish with gen-l10n | Done for the shell |
+| Local database | Drift (SQLite), WASM on the web | Stage 2 |
+| Offline sync | Outbox, last-writer-wins with a conflict log, retry with backoff | Stage 4 |
+| Backend | Supabase tables, row-level security, migrations in this repo | Stage 4 |
+| Security | Biometric lock (local_auth), flutter_secure_storage | Stage 5 |
+| Testing | Unit, bloc, widget, golden, integration; 85% minimum coverage enforced in CI | Unit and widget tests in place |
+| CI/CD | Format, analyze, test, coverage badge, Android APK, iOS build, web demo on GitHub Pages, fastlane lanes | CI and Pages in place; fastlane in stage 6 |
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph presentation["presentation (per feature)"]
+    W[Widgets] --> B[Blocs / Cubits]
+  end
+  subgraph domain["domain (per feature)"]
+    UC[Entities, repository interfaces]
+  end
+  subgraph data["data (per feature)"]
+    R[Repository implementations]
+    L[(Drift / SQLite)]
+    RM[Supabase client]
+  end
+  B --> UC
+  R -. implements .-> UC
+  R --> L
+  R --> RM
+  core["core/: design system, router, DI, config, errors"]
+```
+
+Dependencies point inwards: presentation and data know the domain, the
+domain knows neither. The object graph is built in
+[`lib/core/di/injection.dart`](lib/core/di/injection.dart).
+
+The sync flow diagram is added with stage 4.
+
+## Project structure
+
+```
+lib/
+  main.dart               reads config, registers dependencies, runs the app
+  app.dart                MaterialApp.router: themes, locales, router
+  core/
+    config/               AppConfig from --dart-define, demo mode
+    design_system/        tokens, palette, colour roles, theme, components
+    di/                   get_it registrations
+    router/               routes, go_router setup, shell with tabs
+  features/
+    overview/ transactions/ budget/ insights/ accounts/ settings/
+      presentation/       (data/ and domain/ arrive in stage 2)
+  l10n/                   app_en.arb, app_de.arb, app_tr.arb (+ generated)
+test/                     mirrors lib/
+tool/coverage.dart        coverage check and badge, skips generated code
+```
+
+## Getting started
+
+Requires Flutter 3.50 or newer.
+
+```bash
+flutter pub get
+```
+
+Run in demo mode (no backend, sample data):
+
+```bash
+flutter run
+```
+
+To sync with your own Supabase project, copy `.env.example` to `.env`, fill
+in the project URL and anon key, then:
+
+```bash
+flutter run --dart-define-from-file=.env
+```
+
+`.env` is ignored by git. Only the public anon key goes into the app; row
+level security protects the data. Setup of the Supabase project is
+documented with stage 4.
+
+## Tests
+
+```bash
+flutter test --coverage
+dart run tool/coverage.dart --min=85
+```
+
+The contrast test checks every text and background pair of both themes
+against WCAG AA. The shell tests switch tabs, open pushed screens, check the
+navigation rail on wide screens, all three languages, and lay the app out at
+200% text size on a small phone.
+
+## CI/CD
+
+- **[CI](.github/workflows/ci.yml)**: format, `flutter analyze --fatal-infos`,
+  tests with an 85% coverage minimum, coverage badge; a release APK (signed
+  with the debug key, for testing only) as a build artifact; an iOS release
+  build without code signing.
+- **[Web demo](.github/workflows/pages.yml)**: every push to `main` builds
+  the web app in demo mode and publishes it to GitHub Pages.
+
+## Development process
+
+> _Draft, to be finalized by the author._
+
+I set the architecture, the technical decisions (recorded in
+[DECISIONS.md](DECISIONS.md)) and the scope of each stage. Claude Code was
+used agentically for the implementation and the tests, stage by stage. I
+reviewed every change before it was committed, and each stage ended with a
+review before it was pushed.
+
+[WALKTHROUGH.md](WALKTHROUGH.md) explains the code layer by layer.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
