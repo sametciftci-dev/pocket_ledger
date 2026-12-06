@@ -568,3 +568,56 @@ guidelines expect. Layout at normal sizes is unchanged, and the golden
 images did not move. A test with sample data covers every tab in all three
 languages at 200%.
 
+## ADR-029: One integration test on real platform storage, run on the web in CI
+
+**Context.** Widget tests run on an in-memory database in the Dart VM.
+They cannot show that the app works with the platform's own storage:
+SQLite as WebAssembly with browser storage on the web, a file on iOS and
+Android, and the real shared preferences. A device or emulator in CI is
+slow and, for iOS, depends on scarce macOS runners.
+
+**Decision.** `integration_test/app_test.dart` starts the app as `main`
+does, on a separate database name: demo data, adding an expense, switching
+the language, quitting, and starting again from what was stored. Only the
+exchange rate server is replaced. CI runs it in headless Chrome with
+`flutter drive` and the chromedriver the Ubuntu runner already has. On a
+simulator or device it runs with `flutter test integration_test`.
+
+**Consequences.** The web path, which the demo uses, is checked on every
+push in a few minutes. iOS and Android are checked by running the same
+test on a simulator or device before a release; CI does not do that.
+
+## ADR-030: Store releases are made by hand with fastlane; CI never holds store credentials
+
+**Context.** Publishing needs an Android upload key, a Play Console
+service account and an App Store Connect API key. Anyone who can change a
+workflow can read the secrets it uses.
+
+**Decision.** `fastlane/Fastfile` has lanes to build signed store builds
+and upload them to the Play internal track (as a draft) and to
+TestFlight. They run on the publishing machine, with credentials read from
+files outside the repository and from environment variables. The Android
+release signing config reads `android/key.properties`, which git ignores;
+without it, release builds fall back to the debug key, so CI and local
+release builds keep working. Store builds stop if `.env` with the Supabase
+project is missing, so the offline demo cannot be uploaded by mistake.
+
+**Consequences.** No store secret is in GitHub. Releasing takes a person
+at a machine, which fits a portfolio app. Automating it later means adding
+the secrets to a protected GitHub environment and calling the same lanes.
+
+## ADR-031: The app icon is drawn in code
+
+**Context.** The app still had Flutter's default icon. The icon is needed
+in about thirty sizes for iOS, Android (legacy and adaptive) and the web.
+
+**Decision.** `tool/app_icon/app_icon_test.dart` draws the icon with
+Flutter's canvas (a pocket with three ledger lines on the brand blue) and
+writes every size, reading the iOS sizes from the asset catalogue. iOS
+icons are re-encoded without an alpha channel, as the App Store requires.
+It runs on demand, not with the tests.
+
+**Consequences.** The icon can be changed and regenerated without a design
+tool or an icon generator package. It is deliberately simple; a designer's
+icon would replace the drawing code, not the pipeline.
+

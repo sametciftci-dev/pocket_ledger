@@ -18,13 +18,11 @@ with Flutter: accounts, income and expenses, monthly budgets per category,
 charts, several currencies, and sync with Supabase when there is a
 connection.
 
-> **Work in progress: stage 5/6.** Done so far: project structure, design
-> system, navigation, CI, the web demo pipeline, the data layer (domain,
-> Drift database, repositories, exchange rates, demo data), all screens
-> with their blocs, widget tests and golden tests, sync with Supabase
-> (email sign-in, row-level security, offline outbox, conflict log), and
-> settings, the app lock, secure session storage and the accessibility
-> audit. Integration tests, docs and fastlane follow in stage 6.
+> **Status: Complete.** All six stages are done: architecture and design
+> system, the data layer, the screens, sync with Supabase, settings with the
+> app lock and the accessibility audit, and release tooling (integration
+> test, fastlane lanes, the web demo). What it does not do is listed under
+> [Known limitations](#known-limitations).
 
 ## What this project demonstrates
 
@@ -43,8 +41,8 @@ connection.
 | Security | Optional app lock with Face ID, Touch ID, fingerprint or passcode (local_auth), cover in the app switcher; sync session in the Keychain and Keystore (flutter_secure_storage); no secrets in git | Done |
 | Error handling | Sealed `Result` and `Failure` types at repository boundaries | Done |
 | Multi-currency | ECB rates from Frankfurter, cached offline; sums kept per currency until converted | Done |
-| Testing | Unit, bloc, widget, golden, database, integration; 85% minimum coverage enforced in CI | Unit, bloc, widget, golden and database tests; integration tests in stage 6 |
-| CI/CD | Format, analyze, test, coverage badge, goldens on macOS, Android APK, iOS build, web demo on GitHub Pages, fastlane lanes | CI and Pages in place; fastlane in stage 6 |
+| Testing | Unit, bloc, widget, golden, database and integration tests; 85% minimum coverage enforced in CI | Done |
+| CI/CD | Format, analyze, test, coverage badge, goldens on macOS, integration test in Chrome, Android APK, iOS build, web demo on GitHub Pages; fastlane lanes for store releases | Done |
 
 ## Architecture
 
@@ -138,8 +136,12 @@ supabase/migrations/      server tables, trigger, row-level security
 supabase/tests/           database tests on Postgres (PGlite, run with Node)
 test/                     mirrors lib/
 test/goldens/             golden images (run on macOS, tag `golden`)
+integration_test/         the whole app on real platform storage
+test_driver/              runs integration_test/ in a browser (flutter drive)
+fastlane/                 release lanes for the Play Store and TestFlight
 docs/screenshots/         README screenshots
 tool/coverage.dart        coverage check and badge, skips generated code
+tool/app_icon/            draws the app icon in every size
 ```
 
 ## Getting started
@@ -247,15 +249,36 @@ schema, which checks row-level security, the trigger and the constraints
 cd supabase/tests && npm ci && npm test
 ```
 
+The integration test runs the whole app on the platform's own storage
+(SQLite as WebAssembly in the browser, a file on iOS and Android, the real
+preferences): it adds an expense, switches the language, quits and starts
+again ([ADR-029](DECISIONS.md#adr-029-one-integration-test-on-real-platform-storage-run-on-the-web-in-ci)):
+
+```bash
+flutter test integration_test -d <simulator or device>
+```
+
+In a browser it needs chromedriver on port 4444, as in CI:
+
+```bash
+flutter drive --driver=test_driver/integration_test.dart --target=integration_test/app_test.dart -d web-server --browser-name=chrome
+```
+
 ## CI/CD
 
 - **[CI](.github/workflows/ci.yml)**: format, `flutter analyze --fatal-infos`,
   tests with an 85% coverage minimum, coverage badge; a release APK (signed
   with the debug key, for testing only) as a build artifact; an iOS release
-  build without code signing; golden tests in a macOS job; the SQL
-  migration and its row-level security on Postgres.
+  build without code signing; golden tests in a macOS job; the
+  integration test in headless Chrome; the SQL migration and its
+  row-level security on Postgres.
 - **[Web demo](.github/workflows/pages.yml)**: every push to `main` builds
   the web app in demo mode and publishes it to GitHub Pages.
+- **[Releases](fastlane/README.md)**: fastlane lanes build signed store
+  builds and upload them to the Play internal track and to TestFlight. They
+  run by hand on the publishing machine; no store credentials are in the
+  repository or in GitHub
+  ([ADR-030](DECISIONS.md#adr-030-store-releases-are-made-by-hand-with-fastlane-ci-never-holds-store-credentials)).
 
 ## Known limitations
 
@@ -265,8 +288,7 @@ cd supabase/tests && npm ci && npm test
   them in that currency, and the total budget converts them with the day's
   rates, so it moves with exchange rates. Changing a limit's currency means
   removing it and setting it again. Converting spending into a limit's
-  currency has unit tests, but this case has no screen tests yet. Left for
-  a later stage.
+  currency has unit tests, but this case has no screen tests.
 - **No transfers between accounts**, and a transaction always uses its
   account's currency
   ([ADR-010](DECISIONS.md#adr-010-money-as-integer-minor-units-one-currency-per-account)).
@@ -279,6 +301,9 @@ cd supabase/tests && npm ci && npm test
 - **Sync is not live.** Other devices' changes arrive on the next run (on
   resume, after local changes, or every five minutes), not through
   Supabase Realtime.
+- **Not yet run against a live Supabase project.** Sync is tested with a
+  simulated server, recorded HTTP responses and the migration on real
+  Postgres (PGlite), but not end to end against a hosted project.
 - **Two rare races** in the sync protocol are accepted and documented in
   [ADR-019](DECISIONS.md#adr-019-sync-protocol-server-sequence-last-writer-wins-pull-before-push).
 - **"Sign out anyway" loses unsent changes.** The confirmation says how
@@ -292,6 +317,16 @@ cd supabase/tests && npm ci && npm test
   ([ADR-025](DECISIONS.md#adr-025-the-sync-session-is-kept-in-the-keychain-and-keystore)).
 - **Settings stay on the device.** The main currency, language and theme
   do not sync ([ADR-024](DECISIONS.md#adr-024-settings-live-in-shared-preferences-not-the-database)).
+- **No password reset or sign-in with Apple or Google.** Sync accounts use
+  email and password only
+  ([ADR-020](DECISIONS.md#adr-020-email-and-password-sign-in-with-supabase-auth)).
+- **Three languages**: English, German and Turkish. Other device
+  languages fall back to English.
+- **Integration test in CI runs on the web only.** On iOS and Android it is
+  run by hand on a simulator or device
+  ([ADR-029](DECISIONS.md#adr-029-one-integration-test-on-real-platform-storage-run-on-the-web-in-ci)).
+- **Not published to the app stores.** The release lanes are ready; the
+  web demo is the public build.
 
 ## Development process
 

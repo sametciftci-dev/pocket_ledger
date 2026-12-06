@@ -10,7 +10,7 @@ Contents:
 3. [Stage 3: screens, blocs, widget and golden tests](#stage-3-screens-blocs-widget-and-golden-tests)
 4. [Stage 4: sync with Supabase](#stage-4-sync-with-supabase)
 5. [Stage 5: settings, app lock, secure storage, accessibility](#stage-5-settings-app-lock-secure-storage-accessibility)
-6. Stage 6: web demo and release (coming)
+6. [Stage 6: integration test, releases, web demo](#stage-6-integration-test-releases-web-demo)
 
 At the end: [what happens when a transaction is added](#what-happens-when-a-transaction-is-added)
 and [interview questions](#interview-questions).
@@ -658,6 +658,77 @@ Checklist used for each new screen:
 - Large-text layout of `AmountTile` and `SideBySide`, and the accessibility
   tests above.
 
+## Stage 6: integration test, releases, web demo
+
+### The integration test
+
+[`integration_test/app_test.dart`](integration_test/app_test.dart) builds the
+app the way [`main.dart`](lib/main.dart) does: `configureDependencies` with
+the platform's database (`openConnection`), the real
+`PrefsSettingsRepository`, demo data, then `PocketLedgerApp`. It uses its own
+database name and empties it first, so it never touches the demo's data.
+Only the HTTP client for exchange rates is a `MockClient`.
+
+The test adds an expense in the editor, checks it in the list, switches the
+language to German in Settings, then "quits": it pumps an empty widget,
+calls `resetDependencies()` (which closes the database) and starts again
+without clearing anything. The overview must now be in German and the
+expense must still be there, read back from storage.
+
+`flutter test integration_test` works on a simulator or device but not on
+the web, so CI uses `flutter drive` with
+[`test_driver/integration_test.dart`](test_driver/integration_test.dart) and
+the runner's chromedriver (ADR-029). Locally it passed on the iOS
+simulator.
+
+### Releases
+
+[`fastlane/Fastfile`](fastlane/Fastfile) has `test`, `android build`,
+`android internal`, `ios build` and `ios beta` (ADR-030). Each store build:
+
+1. stops if `.env` is missing, so the demo cannot be uploaded;
+2. passes `--dart-define-from-file=.env` and a build number (the commit
+   count, or `BUILD_NUMBER`);
+3. builds with `flutter build appbundle` or `flutter build ipa`;
+4. uploads with `upload_to_play_store` (internal track, draft) or
+   `upload_to_testflight` with an App Store Connect API key.
+
+Android signing is in [`build.gradle.kts`](android/app/build.gradle.kts):
+`android/key.properties` (ignored by git, see the
+[example](android/key.properties.example)) gives the upload key; without it
+the release build uses the debug key, as before. A bundle built with a
+throwaway key was checked to carry that key's certificate. The lanes'
+credentials are listed in [`fastlane/README.md`](fastlane/README.md); none
+are in the repository.
+
+### The web demo
+
+- **Loading screen.** Loading the app and SQLite's WebAssembly takes a
+  moment on a first visit. [`index.html`](web/index.html) shows the icon, a
+  "Loading" line in a live region and a progress bar, in light or dark
+  following the system, and without animation when reduced motion is on.
+  [`flutter_bootstrap.js`](web/flutter_bootstrap.js) starts the engine and
+  fades the loading screen out after `runApp`.
+- **Page metadata.** `lang`, a description, a theme colour and Open Graph
+  tags for link previews.
+- **Icon.** A new app icon, drawn in code by
+  [`tool/app_icon/app_icon_test.dart`](tool/app_icon/app_icon_test.dart)
+  and written in every size for iOS, Android (legacy and adaptive) and the
+  web (ADR-031).
+
+The demo still runs without any Supabase values, so the Pages workflow
+needs no secrets.
+
+### CI
+
+- The iOS job has `timeout-minutes: 30`. In one run GitHub had no macOS
+  runner free and cancelled the job before it started; the timeout does
+  not help there (it counts from the start of the job), but it stops a
+  stuck build from holding the run open for six hours. No other job waits
+  on it.
+- A new job runs the integration test in Chrome.
+- `dart format` also checks `integration_test/` and `test_driver/`.
+
 ---
 
 ## What happens when a transaction is added
@@ -845,4 +916,22 @@ missed them. Rows now reflow above 150% text instead of cutting amounts
 It runs a sync and signs out only if nothing is left to send. If the
 network is down or the server rejected a change, the user stays signed in
 and is told why, so nothing is lost without a choice.
+
+**What does the integration test check that widget tests do not?**
+That the app works on the platform's own storage: SQLite as WebAssembly in
+the browser, a file on a phone, and the real preferences, including a
+restart that reads everything back. Widget tests use an in-memory database
+in the Dart VM (ADR-029).
+
+**How are store builds signed, and where are the keys?**
+Android reads its upload key from `android/key.properties`, which git
+ignores; iOS uses Xcode's automatic signing. The upload credentials are
+files on the publishing machine, named by environment variables. Nothing
+secret is in the repository or in GitHub (ADR-030).
+
+**Why doesn't CI publish to the stores?**
+A workflow that publishes needs the store credentials as GitHub secrets,
+and anyone who can change a workflow can read them. For a project with one
+maintainer, releasing by hand with the same lanes is simpler and safer.
+The lanes can move to a protected GitHub environment later.
 
