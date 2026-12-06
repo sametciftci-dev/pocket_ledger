@@ -6,7 +6,7 @@ Read it next to the source; file links point to the places described.
 Contents:
 
 1. [Stage 1: startup, design system, navigation](#stage-1-startup-design-system-navigation)
-2. Stage 2: domain, Drift, repositories (coming)
+2. [Stage 2: domain, Drift, repositories](#stage-2-domain-drift-repositories)
 3. Stage 3: screens and blocs (coming)
 4. Stage 4: sync with Supabase (coming)
 5. Stage 5: app lock, secure storage, localization, accessibility (coming)
@@ -26,8 +26,10 @@ At the end: "What happens when a transaction is added" (from stage 4) and
    The values come from `--dart-define`; with none given, `isDemoMode` is
    true.
 2. [`configureDependencies`](lib/core/di/injection.dart) registers objects
-   in get_it. Right now that is only the config; later stages add the
-   database, repositories and the sync engine here, in order.
+   in get_it, in order: config, clock, id generator, database, HTTP
+   client, then the repositories (stage 2). In demo mode `main` then fills
+   an empty database with sample data. Later stages add the sync engine
+   here.
 3. [`PocketLedgerApp`](lib/app.dart) builds a `MaterialApp.router` with the
    light and dark themes, the three locales and the router. It also puts the
    config into the widget tree with `RepositoryProvider`, so widgets read it
@@ -123,6 +125,133 @@ Supabase values, so the demo always runs in demo mode.
 
 ---
 
+## Stage 2: domain, Drift, repositories
+
+### The layers, using accounts as the example
+
+```
+features/accounts/
+  domain/account.dart               Account, AccountBalance: plain Dart, no Flutter, no Drift
+  domain/account_repository.dart    the interface the rest of the app uses
+  data/drift_account_repository.dart  the implementation, on Drift
+```
+
+The domain says *what* (an account has a name, a type, a currency and an
+opening balance; you can watch, save and delete accounts). The data layer
+says *how* (which table, which SQL). Blocs in stage 3 depend only on
+`AccountRepository`, so their tests can use a fake, and the storage could
+change without touching them.
+
+Categories, transactions and budgets follow the same pattern. Exchange
+rates (`features/rates/`) have an HTTP client in the data layer as well.
+
+### Shared building blocks in `core/`
+
+| Folder | What and why |
+| --- | --- |
+| [`error/`](lib/core/error/) | `Result<T>` (`Ok` / `Err`) and the sealed `Failure` types. A `switch` over them must handle every case, checked by the compiler. |
+| [`money/`](lib/core/money/) | `Currency` (ISO code and decimals), `Money` (integer minor units), `MoneyBag` (several currencies), `ExchangeRates` (conversion). |
+| [`time/`](lib/core/time/) | `Clock` (so tests control "now"), `LocalDate` and `YearMonth`. |
+| [`ids/`](lib/core/ids/) | Random UUIDs for new records, name-based UUIDs where devices must agree. |
+| [`database/`](lib/core/database/) | Tables, `AppDatabase`, the outbox helper and the platform connection. |
+
+Why `Money` is an integer: `0.1 + 0.2` is `0.30000000000000004` in
+floating point. In cents it is `10 + 20 = 30`, exactly. A test shows both.
+
+Why a `MoneyBag`: the Overview adds up accounts in euros and dollars. Adding
+them directly is impossible without a rate, so sums stay per currency
+(`{EUR: 1750, USD: 4000}`) until the screen converts them once with
+`ExchangeRates.total`.
+
+### The database
+
+[`tables.dart`](lib/core/database/tables.dart) declares six tables. Four
+are synced (accounts, categories, transactions, budget limits) and share the
+`SyncColumns` mixin: a client-generated `id`, `created_at`, `updated_at`
+and a nullable `deleted_at`. Two are local: the exchange rate cache and the
+outbox.
+
+`dart run build_runner build` turns the declarations into
+`app_database.g.dart`: row classes (`AccountRow`), companions for inserts
+and updates, and typed column objects for queries.
+
+Some details worth knowing:
+
+- Enums are stored as text (`textEnum<AccountType>()`), so the database
+  stays readable and reordering an enum does not corrupt data.
+- Transaction dates are integers like `20261205`. "December" is
+  `date BETWEEN 20261201 AND 20261231`, served by an index.
+- Sums are done in SQL, grouped by kind and currency, for example in
+  `DriftTransactionRepository.watchTotals`. The Dart side only turns rows
+  into `MoneyBag`s.
+- Search runs in Dart, not with SQL `LIKE`, because SQLite folds only
+  ASCII letters and the app is used in German and Turkish.
+
+### What happens when a repository saves
+
+Take `DriftTransactionRepository.save`:
+
+1. Checks that need no database: positive amount, not absurdly large, note
+   length. Failures return `Err(ValidationFailure(...))` right away.
+2. A database transaction starts. Inside it:
+   - the account must exist and use the transaction's currency,
+   - the category, if given, must exist and have the same kind,
+   - the row is inserted or updated (`insertOnConflictUpdate`), keeping
+     `created_at` and setting `updated_at` from the clock,
+   - `enqueue('transactions', id)` adds the record to the outbox.
+3. Any database exception becomes `Err(StorageFailure(...))` through
+   `AppDatabase.guard`.
+
+Because step 2 is one transaction, the change and its outbox entry are
+saved together or not at all. The outbox keeps one row per record, so a
+record edited five times offline is pushed once, in its latest state.
+
+Deleting sets `deleted_at` instead of removing the row. Deleting an account
+also marks its transactions deleted; deleting a category leaves its
+transactions alone (they show as uncategorized) and removes its budget
+limits.
+
+### Exchange rates
+
+[`FrankfurterClient`](lib/features/rates/data/frankfurter_client.dart)
+makes one request for all supported currencies against the euro and maps
+every error (status code, bad JSON, timeout, no connection) to a
+`NetworkFailure`.
+[`CachedExchangeRateRepository`](lib/features/rates/data/cached_exchange_rate_repository.dart)
+decides when to call it:
+
+| Cache | Network | Result |
+| --- | --- | --- |
+| younger than 12 h | not asked | cached rates |
+| older, or `forceRefresh` | works | new rates, cached |
+| older | fails | cached rates, `isStale: true` |
+| empty | fails | `Err(NetworkFailure)` |
+
+### Demo data
+
+In demo mode `main` runs [`DemoSeeder`](lib/core/demo/demo_seeder.dart) once,
+on an empty database: three accounts (two in euros, one in dollars), ten
+categories, six months of transactions including a trip paid in dollars,
+and budget limits for this month and the last. It goes through the
+repositories, so the sample data passes the same validation as real input,
+and a fixed random seed makes it the same on every run.
+
+### Tests
+
+- Domain types: `Money`, `MoneyBag`, conversion and rounding, `LocalDate`
+  edge cases (leap years, month ends), `Result`.
+- Repositories: a fresh in-memory SQLite database per test
+  ([`test/helpers/database.dart`](test/helpers/database.dart)), a
+  `FakeClock` and predictable ids. They check validation, created/updated
+  timestamps, outbox entries, soft deletes, filters, search, and every
+  totals query.
+- Rates: a `MockClient` from `package:http/testing.dart` plays the server,
+  including a request that never answers (timeout).
+- The demo seeder: what it creates, that it runs only once, that no
+  account ends below zero.
+
+---
+
 ## Interview questions
 
 **Why get_it without injectable?**
@@ -150,6 +279,37 @@ The shell switches from a bottom bar to a navigation rail at 840 dp, and
 Contrast in the theme with a unit test; layout at 200% text size, tap
 target sizes, labels and rendered text contrast with widget tests, using
 Flutter's `meetsGuideline` matchers.
+
+**Why integers for money?**
+Floating point cannot represent most decimal fractions, so sums drift by
+fractions of a cent. Integers in minor units are exact. Display formatting
+and conversion are the only places a decimal value appears.
+
+**How do you handle several currencies?**
+Each account has one currency and its transactions use it. Sums stay per
+currency in a `MoneyBag` and are converted once with the day's ECB rates.
+Rates are cached, so conversion works offline with the last known rates,
+and the UI shows their date.
+
+**Why soft deletes?**
+A deletion has to reach other devices. A tombstone (`deleted_at`) syncs
+like any other change; a removed row would just be missing, and another
+device could not tell "deleted" from "not synced yet".
+
+**Why no foreign keys?**
+Sync can bring a transaction before its account. Foreign keys would reject
+it. The repositories check references when the user saves, which is where
+a wrong reference can happen.
+
+**What does `Result` give you over exceptions?**
+The type says that a call can fail and how, and `switch` over the sealed
+`Failure` is checked for completeness. Exceptions remain for bugs, where
+failing loudly is right.
+
+**Why is the budget limit id not random?**
+Two offline devices setting the same limit would create two records. With
+an id derived from category and month they write the same record, and
+last-writer-wins resolves it.
 
 **Why is there no `.env` in the repository?**
 Secrets never go in git. `.env.example` documents the keys, `.env` is
