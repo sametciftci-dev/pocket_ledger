@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -6,6 +7,7 @@ import 'core/config/app_config.dart';
 import 'core/demo/demo_seeder.dart';
 import 'core/di/bloc_factory.dart';
 import 'core/di/injection.dart';
+import 'features/sync/data/secure_session_storage.dart';
 import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
@@ -17,6 +19,18 @@ Future<void> main() async {
     await Supabase.initialize(
       url: config.supabaseUrl,
       publishableKey: config.supabasePublishableKey,
+      // On iOS and Android the session goes to the Keychain or Keystore.
+      // The web has no such store; Supabase keeps it in localStorage.
+      authOptions: kIsWeb
+          ? const FlutterAuthClientOptions()
+          : FlutterAuthClientOptions(
+              localStorage: SecureSessionStorage(
+                key:
+                    'sb-${Uri.parse(config.supabaseUrl).host.split('.').first}'
+                    '-auth-token',
+              ),
+              pkceAsyncStorage: const SecurePkceStorage(),
+            ),
     );
     supabase = Supabase.instance.client;
   }
