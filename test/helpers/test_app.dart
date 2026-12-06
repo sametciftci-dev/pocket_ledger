@@ -46,6 +46,7 @@ class TestApp {
 
   /// Six months of sample data, the same every run.
   Future<void> seedDemo([DemoNames names = const DemoNames()]) => DemoSeeder(
+    database: db,
     accounts: accounts,
     categories: categories,
     transactions: transactions,

@@ -8,7 +8,7 @@ import 'test_app.dart';
 /// A config with a Supabase project, so demo mode is off.
 const syncedConfig = AppConfig(
   supabaseUrl: 'https://example.supabase.co',
-  supabaseAnonKey: 'test-anon-key',
+  supabasePublishableKey: 'test-publishable-key',
 );
 
 extension PumpApp on WidgetTester {

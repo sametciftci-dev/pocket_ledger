@@ -8,6 +8,7 @@ import '../../features/categories/domain/category_repository.dart';
 import '../../features/transactions/domain/transaction.dart';
 import '../../features/transactions/domain/transaction_repository.dart';
 import '../../l10n/app_localizations.dart';
+import '../database/app_database.dart';
 import '../error/result.dart';
 import '../ids/id_generator.dart';
 import '../money/currency.dart';
@@ -73,8 +74,13 @@ class DemoNames {
 /// Fills an empty database with six months of believable data for the
 /// demo. Uses the repositories, so the data passes the same validation as
 /// the user's own. The same seed gives the same data.
+///
+/// Sample data must never sync. It is only written to the demo database
+/// (see `AppConfig.databaseName`), and the outbox entries the repositories
+/// make for it are removed at the end, so nothing is waiting to be sent.
 class DemoSeeder {
   DemoSeeder({
+    required this.database,
     required this.accounts,
     required this.categories,
     required this.transactions,
@@ -84,6 +90,7 @@ class DemoSeeder {
     this.seed = 42,
   });
 
+  final AppDatabase database;
   final AccountRepository accounts;
   final CategoryRepository categories;
   final TransactionRepository transactions;
@@ -259,6 +266,7 @@ class DemoSeeder {
         );
       }
     }
+    await database.delete(database.outbox).go();
     return true;
   }
 

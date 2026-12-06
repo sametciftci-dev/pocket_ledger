@@ -17,7 +17,7 @@ void main() {
   tearDown(resetDependencies);
 
   test('registers the whole graph', () async {
-    const config = AppConfig(supabaseUrl: 'u', supabaseAnonKey: 'k');
+    const config = AppConfig(supabaseUrl: 'u', supabasePublishableKey: 'k');
     final clock = FakeClock();
     await configureDependencies(
       config: config,

@@ -2,9 +2,8 @@ import 'package:drift/drift.dart';
 import 'package:drift/wasm.dart';
 import 'package:flutter/foundation.dart';
 
-const _name = 'pocket_ledger';
-
-/// SQLite as WebAssembly (`web/sqlite3.wasm`), stored in the browser.
+/// SQLite as WebAssembly (`web/sqlite3.wasm`), stored in the browser as
+/// the database [file].
 ///
 /// Drift picks the best storage the browser supports, but a browser can
 /// report a feature and still block it (for example network access from
@@ -12,16 +11,16 @@ const _name = 'pocket_ledger';
 /// So every available storage is tried in order of preference, ending with
 /// an in-memory database: the demo always opens, and keeps its data when
 /// the browser allows it.
-QueryExecutor openConnection() => DatabaseConnection.delayed(
+QueryExecutor openConnection(String file) => DatabaseConnection.delayed(
   Future(() async {
     final probed = await WasmDatabase.probe(
       sqlite3Uri: Uri.parse('sqlite3.wasm'),
       driftWorkerUri: Uri.parse('drift_worker.js'),
-      databaseName: _name,
+      databaseName: file,
     );
     final existing = {
       for (final (api, name) in probed.existingDatabases)
-        if (name == _name) api,
+        if (name == file) api,
     };
     final candidates = probed.availableStorages.toList()
       ..sort((a, b) {
@@ -43,12 +42,12 @@ QueryExecutor openConnection() => DatabaseConnection.delayed(
         // real connection cannot be used for this: the app's database runs
         // its migrations when it opens it.)
         if (storage != WasmStorageImplementation.inMemory) {
-          final probe = await probed.open(storage, '${_name}_probe');
+          final probe = await probed.open(storage, '${file}_probe');
           await probe.executor.ensureOpen(_Probe());
           await probe.executor.runSelect('SELECT 1', const []);
           await probe.executor.close();
         }
-        final connection = await probed.open(storage, _name);
+        final connection = await probed.open(storage, file);
         debugPrint('Database storage: ${storage.name}');
         return connection;
       } catch (e) {

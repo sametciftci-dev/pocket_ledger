@@ -43,7 +43,10 @@ Future<void> configureDependencies({
     ..registerSingleton<Clock>(clock)
     ..registerSingleton<IdGenerator>(ids)
     ..registerSingleton<AppDatabase>(
-      AppDatabase(database ?? openConnection(), clock: clock),
+      AppDatabase(
+        database ?? openConnection(config.databaseName),
+        clock: clock,
+      ),
       dispose: (db) => db.close(),
     )
     ..registerSingleton<http.Client>(
@@ -62,6 +65,7 @@ Future<void> configureDependencies({
     )
     ..registerFactory<DemoSeeder>(
       () => DemoSeeder(
+        database: db,
         accounts: getIt(),
         categories: getIt(),
         transactions: getIt(),

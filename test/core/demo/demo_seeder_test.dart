@@ -21,6 +21,7 @@ void main() {
     db = testDatabase(clock);
     final ids = SequentialIds();
     seeder = DemoSeeder(
+      database: db,
       accounts: DriftAccountRepository(db),
       categories: DriftCategoryRepository(db),
       transactions: DriftTransactionRepository(db),
@@ -30,6 +31,12 @@ void main() {
     );
   });
   tearDown(() => db.close());
+
+  test('leaves nothing in the outbox: sample data never syncs', () async {
+    await seeder.seedIfEmpty();
+    expect(await db.select(db.outbox).get(), isEmpty);
+    expect(await db.select(db.accounts).get(), isNotEmpty);
+  });
 
   test('fills an empty database with six months of data', () async {
     expect(await seeder.seedIfEmpty(), isTrue);
