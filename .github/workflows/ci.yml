@@ -30,7 +30,8 @@ jobs:
       - run: flutter analyze --fatal-infos
       - name: Check web/ SQLite files match the package versions
         run: dart run tool/check_web_assets.dart
-      - run: flutter test --coverage
+      # Goldens run in the macOS job below: fonts render differently on Linux.
+      - run: flutter test --coverage --exclude-tags golden
       - name: Check coverage (85% minimum) and make the badge
         run: dart run tool/coverage.dart --badge=coverage.svg --min=85
       - name: Publish the badge to the badges branch
@@ -67,6 +68,24 @@ jobs:
           name: pocket_ledger-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+
+  goldens:
+    name: Golden tests (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      - run: flutter test --tags golden
+      - name: Upload the differences if a golden fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-failures
+          path: test/goldens/failures/
 
   ios:
     name: iOS build (no code signing)
