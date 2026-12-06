@@ -11,7 +11,8 @@ Future<void> main() async {
   await configureDependencies(config: config);
   if (config.isDemoMode) {
     // The demo starts with six months of sample data.
-    await getIt<DemoSeeder>().seedIfEmpty();
+    final seeded = await getIt<DemoSeeder>().seedIfEmpty();
+    debugPrint(seeded ? 'Demo data added' : 'Demo data already present');
   }
   runApp(PocketLedgerApp(config: config));
 }
