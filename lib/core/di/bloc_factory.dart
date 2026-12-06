@@ -1,0 +1,89 @@
+import '../../features/accounts/domain/account_repository.dart';
+import '../../features/accounts/presentation/accounts_cubit.dart';
+import '../../features/budget/domain/budget_repository.dart';
+import '../../features/budget/presentation/budget_cubit.dart';
+import '../../features/categories/domain/category_repository.dart';
+import '../../features/insights/presentation/insights_cubit.dart';
+import '../../features/overview/presentation/overview_cubit.dart';
+import '../../features/rates/domain/exchange_rate_repository.dart';
+import '../../features/transactions/domain/transaction_repository.dart';
+import '../../features/transactions/presentation/transaction_form_bloc.dart';
+import '../../features/transactions/presentation/transactions_bloc.dart';
+import '../ids/id_generator.dart';
+import '../money/currency.dart';
+import '../time/clock.dart';
+import '../time/local_date.dart';
+
+/// Builds the screens' blocs with their repositories. It is created in the
+/// composition root and handed to the widget tree, so widgets never read
+/// the service locator; tests can build it from fakes.
+class BlocFactory {
+  const BlocFactory({
+    required this.accounts,
+    required this.categories,
+    required this.transactions,
+    required this.budgets,
+    required this.rates,
+    required this.ids,
+    required this.clock,
+  });
+
+  final AccountRepository accounts;
+  final CategoryRepository categories;
+  final TransactionRepository transactions;
+  final BudgetRepository budgets;
+  final ExchangeRateRepository rates;
+  final IdGenerator ids;
+  final Clock clock;
+
+  OverviewCubit overview(Currency mainCurrency) => OverviewCubit(
+    transactions: transactions,
+    accounts: accounts,
+    categories: categories,
+    budgets: budgets,
+    rates: rates,
+    clock: clock,
+    mainCurrency: mainCurrency,
+  );
+
+  TransactionsBloc transactionList() => TransactionsBloc(
+    transactions: transactions,
+    accounts: accounts,
+    categories: categories,
+    month: YearMonth.of(clock.now()),
+  );
+
+  TransactionFormBloc transactionForm(String locale) => TransactionFormBloc(
+    transactions: transactions,
+    accounts: accounts,
+    categories: categories,
+    ids: ids,
+    clock: clock,
+    locale: locale,
+  );
+
+  AccountsCubit accountList(Currency mainCurrency) => AccountsCubit(
+    accounts: accounts,
+    rates: rates,
+    ids: ids,
+    mainCurrency: mainCurrency,
+  );
+
+  BudgetCubit budget(Currency mainCurrency) => BudgetCubit(
+    budgets: budgets,
+    categories: categories,
+    transactions: transactions,
+    rates: rates,
+    ids: ids,
+    clock: clock,
+    mainCurrency: mainCurrency,
+  );
+
+  InsightsCubit insights(Currency mainCurrency) => InsightsCubit(
+    transactions: transactions,
+    categories: categories,
+    rates: rates,
+    clock: clock,
+    mainCurrency: mainCurrency,
+  );
+}

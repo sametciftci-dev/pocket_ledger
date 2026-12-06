@@ -7,6 +7,7 @@ import '../../features/categories/domain/category.dart';
 import '../../features/categories/domain/category_repository.dart';
 import '../../features/transactions/domain/transaction.dart';
 import '../../features/transactions/domain/transaction_repository.dart';
+import '../../l10n/app_localizations.dart';
 import '../error/result.dart';
 import '../ids/id_generator.dart';
 import '../money/currency.dart';
@@ -32,13 +33,41 @@ class DemoNames {
     this.wallet = 'Wallet',
     this.debitCard = 'Debit card',
     this.travelCard = 'Travel card',
+    this.salaryNote = 'Monthly salary',
+    this.passNote = 'Monthly pass',
+    this.streamingNote = 'Streaming',
   });
+
+  /// The names in the language of [l10n].
+  factory DemoNames.of(AppLocalizations l10n) => DemoNames(
+    categories: {
+      'groceries': l10n.demoGroceries,
+      'eating_out': l10n.demoEatingOut,
+      'transport': l10n.demoTransport,
+      'housing': l10n.demoHousing,
+      'utilities': l10n.demoUtilities,
+      'shopping': l10n.demoShopping,
+      'health': l10n.demoHealth,
+      'entertainment': l10n.demoEntertainment,
+      'salary': l10n.demoSalary,
+      'side_income': l10n.demoSideIncome,
+    },
+    wallet: l10n.demoWallet,
+    debitCard: l10n.demoDebitCard,
+    travelCard: l10n.demoTravelCard,
+    salaryNote: l10n.demoNoteSalary,
+    passNote: l10n.demoNotePass,
+    streamingNote: l10n.demoNoteStreaming,
+  );
 
   /// Category name by icon key.
   final Map<String, String> categories;
   final String wallet;
   final String debitCard;
   final String travelCard;
+  final String salaryNote;
+  final String passNote;
+  final String streamingNote;
 }
 
 /// Fills an empty database with six months of believable data for the
@@ -77,7 +106,7 @@ class DemoSeeder {
 
   /// Seeds only if there are no accounts yet. Returns whether it seeded.
   Future<bool> seedIfEmpty({DemoNames names = const DemoNames()}) async {
-    if ((await accounts.watchAccounts().first).isNotEmpty) return false;
+    if ((await accounts.getAccounts()).isNotEmpty) return false;
     final random = Random(seed);
 
     final cat = <String, String>{};
@@ -165,8 +194,8 @@ class DemoSeeder {
     // used this month and does not run dry over six months.
     for (var back = 5; back >= 0; back--) {
       final m = thisMonth.addMonths(-back);
-      await add(debit, 'salary', 320000, day(m, 1), 'Monthly salary');
-      await add(debit, 'housing', 115000, day(m, 3), 'Rent');
+      await add(debit, 'salary', 320000, day(m, 1), names.salaryNote);
+      await add(debit, 'housing', 115000, day(m, 3));
       await add(debit, 'utilities', between(11000, 16000), day(m, 8));
       if (random.nextBool()) {
         await add(debit, 'side_income', between(15000, 45000), day(m, 20));
@@ -187,7 +216,7 @@ class DemoSeeder {
           day(m, between(1, 28)),
         );
       }
-      await add(debit, 'transport', 4900, day(m, 2), 'Monthly pass');
+      await add(debit, 'transport', 4900, day(m, 2), names.passNote);
       for (var i = 0; i < between(1, 3); i++) {
         await add(
           debit,
@@ -199,7 +228,7 @@ class DemoSeeder {
       if (random.nextInt(3) == 0) {
         await add(debit, 'health', between(1500, 6000), day(m, between(4, 25)));
       }
-      await add(debit, 'entertainment', 1299, day(m, 15), 'Streaming');
+      await add(debit, 'entertainment', 1299, day(m, 15), names.streamingNote);
       if (back == 2) {
         // A trip abroad, paid with the dollar card.
         for (var i = 0; i < 5; i++) {
