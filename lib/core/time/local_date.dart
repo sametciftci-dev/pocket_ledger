@@ -25,6 +25,10 @@ final class LocalDate extends Equatable implements Comparable<LocalDate> {
   factory LocalDate.fromInt(int value) =>
       LocalDate(value ~/ 10000, value ~/ 100 % 100, value % 100);
 
+  /// Reads an ISO date such as `2026-12-04`.
+  factory LocalDate.parseIso(String iso) =>
+      LocalDate.fromInt(int.parse(iso.replaceAll('-', '')));
+
   final int year;
   final int month;
   final int day;

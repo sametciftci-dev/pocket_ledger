@@ -89,6 +89,7 @@ abstract final class LedgerTheme {
     const buttonPadding = EdgeInsets.symmetric(horizontal: Space.xl);
 
     return ThemeData(
+      fontFamily: LedgerTypography.fontFamily,
       colorScheme: scheme,
       textTheme: text,
       // The page background sits one step below cards.

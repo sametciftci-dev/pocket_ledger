@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 /// scale is applied; nothing here clamps the scale, so Dynamic Type and
 /// Android font size settings work everywhere.
 abstract final class LedgerTypography {
+  /// Inter (SIL OFL), bundled in `assets/fonts/inter/`.
+  static const fontFamily = 'Inter';
+
   static TextTheme textTheme(Color onSurface, Color muted) {
     TextStyle style(
       double size,
@@ -12,6 +15,7 @@ abstract final class LedgerTypography {
       double spacing = 0,
       Color? color,
     }) => TextStyle(
+      fontFamily: fontFamily,
       fontSize: size,
       fontWeight: weight,
       height: height / size,
