@@ -48,10 +48,10 @@ void main(List<String> args) {
   final label = '${percent.toStringAsFixed(1)}%';
   stdout.writeln('Line coverage: $label ($covered of $total lines)');
 
-  final weakest =
-      files.entries.where((e) => e.value.$2 < e.value.$1).toList()..sort(
-        (a, b) => (a.value.$2 / a.value.$1).compareTo(b.value.$2 / b.value.$1),
-      );
+  final weakest = files.entries.where((e) => e.value.$2 < e.value.$1).toList()
+    ..sort(
+      (a, b) => (a.value.$2 / a.value.$1).compareTo(b.value.$2 / b.value.$1),
+    );
   for (final e in weakest.take(5)) {
     final (f, h) = e.value;
     stdout.writeln('  ${(h * 100 / f).toStringAsFixed(0)}%  ${e.key}');
