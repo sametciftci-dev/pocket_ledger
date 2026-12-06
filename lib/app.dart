@@ -1,3 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show GlobalCupertinoLocalizations;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
@@ -8,6 +10,10 @@ import 'core/config/app_config.dart';
 import 'core/design_system/design_system.dart';
 import 'core/router/app_router.dart';
 import 'l10n/app_localizations.dart';
+
+/// The app's languages. English comes first because Flutter falls back to
+/// the first entry for a language it does not support.
+const supportedLocales = [Locale('en'), Locale('de'), Locale('tr')];
 
 /// The root widget. Everything it needs is passed in, so tests can build
 /// it with their own config and router.
@@ -36,8 +42,10 @@ class _PocketLedgerAppState extends State<PocketLedgerApp> {
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,
+        // Cupertino widgets appear on iOS (text selection, date pickers).
+        GlobalCupertinoLocalizations.delegate,
       ],
-      supportedLocales: AppLocalizations.supportedLocales,
+      supportedLocales: supportedLocales,
       routerConfig: _router,
     ),
   );
