@@ -12,10 +12,9 @@ with Flutter: accounts, income and expenses, monthly budgets per category,
 charts, several currencies, and sync with Supabase when there is a
 connection.
 
-> **Status: in development.** Stage 1 of 6 is done: project structure,
-> design system, navigation shell, CI and the web demo pipeline. The
-> screens below the tabs are placeholders until stage 3; screenshots follow
-> then.
+> **Work in progress: stage 1/6.** Done so far: project structure, design
+> system, navigation shell, CI and the web demo pipeline. The screens below
+> the tabs are placeholders until stage 3; screenshots follow then.
 
 ## What this project demonstrates
 
