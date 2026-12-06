@@ -151,6 +151,65 @@ void main() {
     expect(server.record('accounts', 'a1'), isNotNull);
   });
 
+  group('sign-out with sync first', () {
+    test('sends what is waiting, then signs out', () async {
+      auth = FakeAuth(user: ada);
+      start();
+      await until(bloc, (s) => s.lastSyncedAt != null);
+      // Offline when the change is made, so it is still waiting.
+      server.failNext = const SyncException(SyncErrorKind.network);
+      await accounts.save(account('a1'));
+      await until(bloc, (s) => s.phase == SyncPhase.offline);
+
+      bloc.add(const SignOutRequested(syncFirst: true));
+      final s = await until(bloc, (s) => s.phase == SyncPhase.signedOut);
+      expect(s.signingOut, isFalse);
+      expect(server.record('accounts', 'a1'), isNotNull);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(auth.signOutCalls, 1);
+      expect(await accounts.getAccounts(), isEmpty);
+    });
+
+    test('stays signed in when the changes cannot be sent', () async {
+      server.failNext = const SyncException(SyncErrorKind.network);
+      await accounts.save(account('a1'));
+      auth = FakeAuth(user: ada);
+      start();
+      await until(bloc, (s) => s.phase == SyncPhase.offline);
+
+      server.failNext = const SyncException(SyncErrorKind.network);
+      bloc.add(const SignOutRequested(syncFirst: true));
+      await until(bloc, (s) => s.signingOut);
+      final s = await until(bloc, (s) => !s.signingOut);
+      expect(s.user, ada);
+      expect(s.phase, SyncPhase.offline);
+      expect(s.pending, 1);
+      expect(auth.signOutCalls, 0);
+      expect(await accounts.getAccounts(), hasLength(1));
+    });
+
+    test(
+      'stays signed in while a rejected change waits for its retry',
+      () async {
+        server.rejectTable['accounts'] = const SyncException(
+          SyncErrorKind.rejected,
+        );
+        await accounts.save(account('a1'));
+        auth = FakeAuth(user: ada);
+        start();
+        await until(bloc, (s) => s.phase == SyncPhase.rejected);
+        server.rejectTable.clear();
+
+        // The run succeeds, but the entry is not due yet (backoff).
+        bloc.add(const SignOutRequested(syncFirst: true));
+        await until(bloc, (s) => s.signingOut);
+        final s = await until(bloc, (s) => !s.signingOut);
+        expect(s.user, ada);
+        expect(auth.signOutCalls, 0);
+      },
+    );
+  });
+
   test("a different user never receives the previous user's data", () async {
     await accounts.save(account('a1'));
     auth = FakeAuth(user: ada);

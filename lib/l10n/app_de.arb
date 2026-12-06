@@ -195,5 +195,8 @@
   "authConfirmationSent": "Sieh in dein Postfach: Bestätige deine Adresse über den Link, den wir geschickt haben, und melde dich dann an.",
   "authLocalDataNote": "Daten, die schon auf diesem Gerät sind, kommen in dein Konto.",
   "authShowPassword": "Passwort anzeigen",
-  "authHidePassword": "Passwort verbergen"
+  "authHidePassword": "Passwort verbergen",
+  "syncSignOutSyncFirst": "Erst synchronisieren",
+  "syncSignOutAnyway": "Trotzdem abmelden",
+  "syncSignOutSyncFailed": "Nicht alle Änderungen konnten gesendet werden, du bist daher noch angemeldet."
 }

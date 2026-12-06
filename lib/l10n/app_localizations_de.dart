@@ -705,4 +705,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get authHidePassword => 'Passwort verbergen';
+
+  @override
+  String get syncSignOutSyncFirst => 'Erst synchronisieren';
+
+  @override
+  String get syncSignOutAnyway => 'Trotzdem abmelden';
+
+  @override
+  String get syncSignOutSyncFailed =>
+      'Nicht alle Änderungen konnten gesendet werden, du bist daher noch angemeldet.';
 }

@@ -10,6 +10,9 @@ class FakeSyncRemote implements SyncRemote {
   /// Thrown by the next request instead of answering, then cleared.
   SyncException? failNext;
 
+  /// While true, every request fails with a network error.
+  var offline = false;
+
   /// Thrown by every push to this table.
   final Map<String, SyncException> rejectTable = {};
 
@@ -51,6 +54,7 @@ class FakeSyncRemote implements SyncRemote {
   }
 
   void _maybeFail() {
+    if (offline) throw const SyncException(SyncErrorKind.network);
     final e = failNext;
     failNext = null;
     if (e != null) throw e;

@@ -696,4 +696,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get authHidePassword => 'Şifreyi gizle';
+
+  @override
+  String get syncSignOutSyncFirst => 'Önce senkronize et';
+
+  @override
+  String get syncSignOutAnyway => 'Yine de çıkış yap';
+
+  @override
+  String get syncSignOutSyncFailed =>
+      'Tüm değişiklikler gönderilemediği için oturumun açık kaldı.';
 }

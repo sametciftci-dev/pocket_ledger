@@ -349,5 +349,8 @@
   "authConfirmationSent": "Check your inbox: confirm your address with the link we sent, then sign in.",
   "authLocalDataNote": "Data already on this device is added to your account.",
   "authShowPassword": "Show password",
-  "authHidePassword": "Hide password"
+  "authHidePassword": "Hide password",
+  "syncSignOutSyncFirst": "Sync first",
+  "syncSignOutAnyway": "Sign out anyway",
+  "syncSignOutSyncFailed": "Not all changes could be sent, so you are still signed in."
 }

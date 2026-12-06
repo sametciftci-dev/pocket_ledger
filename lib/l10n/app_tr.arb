@@ -195,5 +195,8 @@
   "authConfirmationSent": "Gelen kutunu kontrol et: gönderdiğimiz bağlantıyla adresini doğrula, sonra giriş yap.",
   "authLocalDataNote": "Bu cihazdaki mevcut veriler hesabına eklenir.",
   "authShowPassword": "Şifreyi göster",
-  "authHidePassword": "Şifreyi gizle"
+  "authHidePassword": "Şifreyi gizle",
+  "syncSignOutSyncFirst": "Önce senkronize et",
+  "syncSignOutAnyway": "Yine de çıkış yap",
+  "syncSignOutSyncFailed": "Tüm değişiklikler gönderilemediği için oturumun açık kaldı."
 }

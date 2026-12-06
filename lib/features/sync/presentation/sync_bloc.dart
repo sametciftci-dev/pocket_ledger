@@ -29,8 +29,17 @@ final class SyncRequested extends SyncEvent {
 }
 
 /// Signs out and removes the user's data from this device.
+///
+/// With [syncFirst], it first sends what is waiting and signs out only if
+/// nothing is left; otherwise the user stays signed in and
+/// [SyncStatus.signingOut] goes back to false.
 final class SignOutRequested extends SyncEvent {
-  const SignOutRequested();
+  const SignOutRequested({this.syncFirst = false});
+
+  final bool syncFirst;
+
+  @override
+  List<Object?> get props => [syncFirst];
 }
 
 final class _UserChanged extends SyncEvent {
@@ -78,6 +87,7 @@ final class SyncStatus extends Equatable {
     this.lastSyncedAt,
     this.pending = 0,
     this.conflicts = 0,
+    this.signingOut = false,
   });
 
   final SyncPhase phase;
@@ -90,22 +100,34 @@ final class SyncStatus extends Equatable {
   /// Local changes that lost to newer ones from other devices.
   final int conflicts;
 
+  /// Sending the last changes before signing out.
+  final bool signingOut;
+
   SyncStatus copyWith({
     SyncPhase? phase,
     AuthUser? Function()? user,
     DateTime? Function()? lastSyncedAt,
     int? pending,
     int? conflicts,
+    bool? signingOut,
   }) => SyncStatus(
     phase: phase ?? this.phase,
     user: user == null ? this.user : user(),
     lastSyncedAt: lastSyncedAt == null ? this.lastSyncedAt : lastSyncedAt(),
     pending: pending ?? this.pending,
     conflicts: conflicts ?? this.conflicts,
+    signingOut: signingOut ?? this.signingOut,
   );
 
   @override
-  List<Object?> get props => [phase, user, lastSyncedAt, pending, conflicts];
+  List<Object?> get props => [
+    phase,
+    user,
+    lastSyncedAt,
+    pending,
+    conflicts,
+    signingOut,
+  ];
 }
 
 /// Decides when to sync and reports how it went.
@@ -192,7 +214,13 @@ class SyncBloc extends Bloc<SyncEvent, SyncStatus> {
     SyncRequested event,
     Emitter<SyncStatus> emit,
   ) async {
-    if (state.user == null) return;
+    if (state.user == null || state.signingOut) return;
+    await _run(emit);
+  }
+
+  /// One engine run, reported in the state. Returns whether it finished
+  /// without an error.
+  Future<bool> _run(Emitter<SyncStatus> emit) async {
     emit(state.copyWith(phase: SyncPhase.syncing));
     final run = engine.sync();
     _running = run;
@@ -209,12 +237,24 @@ class SyncBloc extends Bloc<SyncEvent, SyncStatus> {
         lastSyncedAt: () => last,
       ),
     );
+    return report.ok;
   }
 
   Future<void> _onSignOut(
     SignOutRequested event,
     Emitter<SyncStatus> emit,
   ) async {
+    if (event.syncFirst && state.user != null) {
+      emit(state.copyWith(signingOut: true));
+      await _running;
+      final ok = await _run(emit);
+      // Changes still waiting (for example one the server rejects) would
+      // be lost: stay signed in.
+      if (!ok || await engine.pendingCount() > 0) {
+        emit(state.copyWith(signingOut: false));
+        return;
+      }
+    }
     _timer?.cancel();
     // No new run may start, and a running one must finish before the data
     // is removed, or it could write records back afterwards.

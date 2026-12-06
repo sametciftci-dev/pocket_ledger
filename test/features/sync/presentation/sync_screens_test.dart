@@ -128,7 +128,7 @@ void main() {
   ) async {
     final auth = FakeAuth(user: FakeAuth.userFor(_email));
     final app = TestApp(auth: auth);
-    app.server.failNext = const SyncException(SyncErrorKind.network);
+    app.server.offline = true;
     await app.accounts.save(account('a1'));
     await _openSettings(tester, app);
 
@@ -150,12 +150,72 @@ void main() {
 
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(TextButton, 'Sign out').last);
+    await tester.tap(find.text('Sign out anyway'));
     await tester.syncSettled();
 
     expect(find.text('Sync is off'), findsOneWidget);
     expect(auth.signOutCalls, 1);
     expect(await tester.runAsync(app.accounts.getAccounts), isEmpty);
+  });
+
+  testWidgets('"Sync first" sends the waiting changes, then signs out', (
+    tester,
+  ) async {
+    final auth = FakeAuth(user: FakeAuth.userFor(_email));
+    final app = TestApp(auth: auth);
+    app.server.offline = true;
+    await app.accounts.save(account('a1'));
+    await _openSettings(tester, app);
+    expect(find.text('1 change waiting to be sent'), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    app.server.offline = false;
+    await tester.tap(find.text('Sync first'));
+    await tester.syncSettled();
+
+    expect(find.text('Sync is off'), findsOneWidget);
+    expect(app.server.record('accounts', 'a1'), isNotNull);
+    expect(auth.signOutCalls, 1);
+  });
+
+  testWidgets('"Sync first" keeps the user signed in if sending fails', (
+    tester,
+  ) async {
+    final auth = FakeAuth(user: FakeAuth.userFor(_email));
+    final app = TestApp(auth: auth);
+    app.server.offline = true;
+    await app.accounts.save(account('a1'));
+    await _openSettings(tester, app);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sync first'));
+    await tester.syncSettled();
+
+    expect(
+      find.text('Not all changes could be sent, so you are still signed in.'),
+      findsOneWidget,
+    );
+    expect(find.text('Signed in as $_email'), findsOneWidget);
+    expect(find.text('1 change waiting to be sent'), findsOneWidget);
+    expect(auth.signOutCalls, 0);
+  });
+
+  testWidgets('without waiting changes, sign-out asks a plain question', (
+    tester,
+  ) async {
+    final auth = FakeAuth(user: FakeAuth.userFor(_email));
+    final app = TestApp(auth: auth);
+    await _openSettings(tester, app);
+    expect(find.text('No changes waiting'), findsOneWidget);
+
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(find.text('Sync first'), findsNothing);
+    await tester.tap(find.widgetWithText(TextButton, 'Sign out').last);
+    await tester.syncSettled();
+    expect(find.text('Sync is off'), findsOneWidget);
   });
 
   testWidgets('"Sync now" sends what is waiting', (tester) async {

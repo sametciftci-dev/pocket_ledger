@@ -15,6 +15,21 @@ class SyncSection extends StatelessWidget {
   const SyncSection({super.key});
 
   @override
+  Widget build(BuildContext context) => BlocListener<SyncBloc, SyncStatus>(
+    // Sync-first ended and the user is still signed in.
+    listenWhen: (a, b) => a.signingOut && !b.signingOut && b.user != null,
+    listener: (context, _) => showMessage(
+      context,
+      AppLocalizations.of(context).syncSignOutSyncFailed,
+    ),
+    child: const _SyncSectionBody(),
+  );
+}
+
+class _SyncSectionBody extends StatelessWidget {
+  const _SyncSectionBody();
+
+  @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final status = context.watch<SyncBloc>().state;
@@ -37,7 +52,7 @@ class SyncSection extends StatelessWidget {
       );
     }
 
-    final syncing = status.phase == SyncPhase.syncing;
+    final syncing = status.phase == SyncPhase.syncing || status.signingOut;
     final (icon, text, isProblem) = switch (status.phase) {
       SyncPhase.syncing => (Icons.sync, l10n.syncStatusSyncing, false),
       SyncPhase.offline => (Icons.cloud_off, l10n.syncStatusOffline, true),
@@ -108,7 +123,9 @@ class SyncSection extends StatelessWidget {
                 child: Text(l10n.syncNow),
               ),
             TextButton(
-              onPressed: () => _signOut(context, status.pending),
+              onPressed: status.signingOut
+                  ? null
+                  : () => _signOut(context, status.pending),
               child: Text(l10n.syncSignOut),
             ),
           ],
@@ -120,15 +137,52 @@ class SyncSection extends StatelessWidget {
   Future<void> _signOut(BuildContext context, int pending) async {
     final l10n = AppLocalizations.of(context);
     final bloc = context.read<SyncBloc>();
-    final confirmed = await confirmDelete(
-      context,
-      title: l10n.syncSignOutTitle,
-      message: [
-        l10n.syncSignOutMessage,
-        if (pending > 0) l10n.syncSignOutPending(pending),
-      ].join('\n\n'),
-      confirmLabel: l10n.syncSignOut,
+    if (pending == 0) {
+      final confirmed = await confirmDelete(
+        context,
+        title: l10n.syncSignOutTitle,
+        message: l10n.syncSignOutMessage,
+        confirmLabel: l10n.syncSignOut,
+      );
+      if (confirmed) bloc.add(const SignOutRequested());
+      return;
+    }
+    // Changes are waiting: offer to send them first.
+    final choice = await showDialog<_SignOutChoice>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.syncSignOutTitle),
+        content: Text(
+          '${l10n.syncSignOutMessage}\n\n${l10n.syncSignOutPending(pending)}',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: Text(l10n.cancel),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, _SignOutChoice.anyway),
+            style: TextButton.styleFrom(
+              foregroundColor: Theme.of(context).colorScheme.error,
+            ),
+            child: Text(l10n.syncSignOutAnyway),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, _SignOutChoice.syncFirst),
+            child: Text(l10n.syncSignOutSyncFirst),
+          ),
+        ],
+      ),
     );
-    if (confirmed) bloc.add(const SignOutRequested());
+    switch (choice) {
+      case _SignOutChoice.syncFirst:
+        bloc.add(const SignOutRequested(syncFirst: true));
+      case _SignOutChoice.anyway:
+        bloc.add(const SignOutRequested());
+      case null:
+        break;
+    }
   }
 }
+
+enum _SignOutChoice { syncFirst, anyway }

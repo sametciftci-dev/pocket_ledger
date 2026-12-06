@@ -1275,6 +1275,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide password'**
   String get authHidePassword;
+
+  /// No description provided for @syncSignOutSyncFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync first'**
+  String get syncSignOutSyncFirst;
+
+  /// No description provided for @syncSignOutAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out anyway'**
+  String get syncSignOutAnyway;
+
+  /// No description provided for @syncSignOutSyncFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not all changes could be sent, so you are still signed in.'**
+  String get syncSignOutSyncFailed;
 }
 
 class _AppLocalizationsDelegate

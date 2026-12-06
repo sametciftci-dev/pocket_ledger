@@ -698,4 +698,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get authHidePassword => 'Hide password';
+
+  @override
+  String get syncSignOutSyncFirst => 'Sync first';
+
+  @override
+  String get syncSignOutAnyway => 'Sign out anyway';
+
+  @override
+  String get syncSignOutSyncFailed =>
+      'Not all changes could be sent, so you are still signed in.';
 }

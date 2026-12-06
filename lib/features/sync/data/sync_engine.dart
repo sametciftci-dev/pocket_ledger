@@ -105,14 +105,20 @@ class SyncEngine {
   /// How many records wait in the outbox, now and after every change.
   Stream<int> watchPending() => _count(db.outbox);
 
+  /// How many records wait in the outbox now.
+  Future<int> pendingCount() => _countQuery(db.outbox).getSingle();
+
   /// How many conflicts are in the log.
   Stream<int> watchConflicts() => _count(db.syncConflicts);
 
-  Stream<int> _count(TableInfo<Table, Object?> table) {
+  Stream<int> _count(TableInfo<Table, Object?> table) =>
+      _countQuery(table).watchSingle();
+
+  Selectable<int> _countQuery(TableInfo<Table, Object?> table) {
     final count = countAll();
     return (db.selectOnly(
       table,
-    )..addColumns([count])).map((row) => row.read(count)!).watchSingle();
+    )..addColumns([count])).map((row) => row.read(count)!);
   }
 
   /// When the last complete sync finished, or null.
