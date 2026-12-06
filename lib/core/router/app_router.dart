@@ -6,6 +6,7 @@ import '../../features/budget/presentation/budget_page.dart';
 import '../../features/insights/presentation/insights_page.dart';
 import '../../features/overview/presentation/overview_page.dart';
 import '../../features/settings/presentation/settings_page.dart';
+import '../../features/transactions/presentation/transaction_editor_page.dart';
 import '../../features/transactions/presentation/transactions_page.dart';
 import 'app_shell.dart';
 import 'routes.dart';
@@ -46,6 +47,22 @@ GoRouter createRouter({String initialLocation = Routes.overview}) {
         path: Routes.settings,
         parentNavigatorKey: rootKey,
         builder: (context, state) => const SettingsPage(),
+      ),
+      GoRoute(
+        path: Routes.newTransaction,
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => const MaterialPage(
+          fullscreenDialog: true,
+          child: TransactionEditorPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/transactions/edit/:id',
+        parentNavigatorKey: rootKey,
+        pageBuilder: (context, state) => MaterialPage(
+          fullscreenDialog: true,
+          child: TransactionEditorPage(id: state.pathParameters['id']),
+        ),
       ),
     ],
   );

@@ -8,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/config/app_config.dart';
 import 'core/design_system/design_system.dart';
+import 'core/di/bloc_factory.dart';
 import 'core/router/app_router.dart';
+import 'features/settings/presentation/app_settings_cubit.dart';
 import 'l10n/app_localizations.dart';
 
 /// The app's languages. English comes first because Flutter falls back to
@@ -18,9 +20,17 @@ const supportedLocales = [Locale('en'), Locale('de'), Locale('tr')];
 /// The root widget. Everything it needs is passed in, so tests can build
 /// it with their own config and router.
 class PocketLedgerApp extends StatefulWidget {
-  const PocketLedgerApp({required this.config, this.router, super.key});
+  const PocketLedgerApp({
+    required this.config,
+    required this.blocs,
+    this.router,
+    super.key,
+  });
 
   final AppConfig config;
+
+  /// Creates each screen's bloc.
+  final BlocFactory blocs;
   final GoRouter? router;
 
   @override
@@ -31,22 +41,28 @@ class _PocketLedgerAppState extends State<PocketLedgerApp> {
   late final GoRouter _router = widget.router ?? createRouter();
 
   @override
-  Widget build(BuildContext context) => RepositoryProvider.value(
-    value: widget.config,
-    child: MaterialApp.router(
-      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
-      debugShowCheckedModeBanner: false,
-      theme: LedgerTheme.light,
-      darkTheme: LedgerTheme.dark,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        // Cupertino widgets appear on iOS (text selection, date pickers).
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: supportedLocales,
-      routerConfig: _router,
+  Widget build(BuildContext context) => MultiRepositoryProvider(
+    providers: [
+      RepositoryProvider.value(value: widget.config),
+      RepositoryProvider.value(value: widget.blocs),
+    ],
+    child: BlocProvider(
+      create: (_) => AppSettingsCubit(),
+      child: MaterialApp.router(
+        onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+        debugShowCheckedModeBanner: false,
+        theme: LedgerTheme.light,
+        darkTheme: LedgerTheme.dark,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          // Cupertino widgets appear on iOS (text selection, date pickers).
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: supportedLocales,
+        routerConfig: _router,
+      ),
     ),
   );
 }

@@ -19,6 +19,7 @@ import '../database/connection.dart';
 import '../demo/demo_seeder.dart';
 import '../ids/id_generator.dart';
 import '../time/clock.dart';
+import 'bloc_factory.dart';
 
 /// The service locator. Only the composition root (this file, `main` and
 /// tests) reads it; widgets get their blocs through `BlocProvider` and
@@ -65,6 +66,17 @@ Future<void> configureDependencies({
         categories: getIt(),
         transactions: getIt(),
         budgets: getIt(),
+        ids: ids,
+        clock: clock,
+      ),
+    )
+    ..registerSingleton<BlocFactory>(
+      BlocFactory(
+        accounts: getIt(),
+        categories: getIt(),
+        transactions: getIt(),
+        budgets: getIt(),
+        rates: getIt(),
         ids: ids,
         clock: clock,
       ),

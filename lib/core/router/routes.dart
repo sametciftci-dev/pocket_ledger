@@ -6,4 +6,10 @@ abstract final class Routes {
   static const insights = '/insights';
   static const accounts = '/accounts';
   static const settings = '/settings';
+
+  /// The editor for a new transaction, above the tabs.
+  static const newTransaction = '/transactions/new';
+
+  /// The editor for transaction [id].
+  static String transaction(String id) => '/transactions/edit/$id';
 }
