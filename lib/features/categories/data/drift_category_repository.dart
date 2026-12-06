@@ -14,16 +14,22 @@ class DriftCategoryRepository implements CategoryRepository {
   static const entity = 'categories';
 
   @override
-  Stream<List<Category>> watchCategories({EntryKind? kind}) {
-    final query = _db.select(_db.categories)
-      ..where(
-        (c) =>
-            c.deletedAt.isNull() &
-            (kind == null ? const Constant(true) : c.kind.equalsValue(kind)),
-      )
-      ..orderBy([(c) => OrderingTerm.asc(c.name.collate(Collate.noCase))]);
-    return query.watch().map((rows) => rows.map(toCategory).toList());
-  }
+  Stream<List<Category>> watchCategories({EntryKind? kind}) =>
+      _listQuery(kind).watch().map((rows) => rows.map(toCategory).toList());
+
+  @override
+  Future<List<Category>> getCategories({EntryKind? kind}) async =>
+      (await _listQuery(kind).get()).map(toCategory).toList();
+
+  SimpleSelectStatement<$CategoriesTable, CategoryRow> _listQuery(
+    EntryKind? kind,
+  ) => _db.select(_db.categories)
+    ..where(
+      (c) =>
+          c.deletedAt.isNull() &
+          (kind == null ? const Constant(true) : c.kind.equalsValue(kind)),
+    )
+    ..orderBy([(c) => OrderingTerm.asc(c.name.collate(Collate.noCase))]);
 
   @override
   Future<Result<Category>> getById(String id) => _db.guard(() async {

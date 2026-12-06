@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:stream_transform/stream_transform.dart';
 
 import '../../../core/database/app_database.dart';
 import '../../../core/error/failure.dart';
@@ -16,16 +17,21 @@ class DriftAccountRepository implements AccountRepository {
 
   static const entity = 'accounts';
 
+  SimpleSelectStatement<$AccountsTable, AccountRow> get _listQuery =>
+      _db.select(_db.accounts)
+        ..where((a) => a.deletedAt.isNull())
+        ..orderBy([
+          (a) => OrderingTerm.asc(a.archived),
+          (a) => OrderingTerm.asc(a.name.collate(Collate.noCase)),
+        ]);
+
   @override
-  Stream<List<Account>> watchAccounts() {
-    final query = _db.select(_db.accounts)
-      ..where((a) => a.deletedAt.isNull())
-      ..orderBy([
-        (a) => OrderingTerm.asc(a.archived),
-        (a) => OrderingTerm.asc(a.name.collate(Collate.noCase)),
-      ]);
-    return query.watch().map((rows) => rows.map(_toAccount).toList());
-  }
+  Stream<List<Account>> watchAccounts() =>
+      _listQuery.watch().map((rows) => rows.map(_toAccount).toList());
+
+  @override
+  Future<List<Account>> getAccounts() async =>
+      (await _listQuery.get()).map(_toAccount).toList();
 
   @override
   Stream<List<AccountBalance>> watchBalances() {
@@ -45,16 +51,16 @@ class DriftAccountRepository implements AccountRepository {
       (rows) => {for (final r in rows) r.read(t.accountId)!: r.read(sum) ?? 0},
     );
 
-    return watchAccounts().asyncExpand(
-      (accounts) => sums.map(
-        (byAccount) => [
-          for (final a in accounts)
-            AccountBalance(
-              a,
-              a.openingBalance + Money(byAccount[a.id] ?? 0, a.currency),
-            ),
-        ],
-      ),
+    // Both queries stay open; a change to either rebuilds the list.
+    return watchAccounts().combineLatest(
+      sums,
+      (accounts, byAccount) => [
+        for (final a in accounts)
+          AccountBalance(
+            a,
+            a.openingBalance + Money(byAccount[a.id] ?? 0, a.currency),
+          ),
+      ],
     );
   }
 

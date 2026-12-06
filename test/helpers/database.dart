@@ -7,7 +7,15 @@ import 'package:pocket_ledger/core/time/clock.dart';
 /// A fresh in-memory database. Each test gets its own.
 AppDatabase testDatabase(Clock clock) {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
-  return AppDatabase(NativeDatabase.memory(), clock: clock);
+  // Streams close at once instead of on a timer, as drift recommends for
+  // widget tests, whose fake clock would otherwise hold them open.
+  return AppDatabase(
+    DatabaseConnection(
+      NativeDatabase.memory(),
+      closeStreamsSynchronously: true,
+    ),
+    clock: clock,
+  );
 }
 
 /// Predictable ids: `id-1`, `id-2`, ...; [idFor] stays a real UUID v5.

@@ -34,6 +34,8 @@ void main() {
     expect(all.map((c) => c.name), ['Bonus', 'Coffee', 'rent']);
     final income = await repo.watchCategories(kind: EntryKind.income).first;
     expect(income.single.id, 'c2');
+    expect(await repo.getCategories(), all);
+    expect(await repo.getCategories(kind: EntryKind.income), income);
     expect(await repo.getById('c3'), Ok(category('c3', name: 'Coffee')));
   });
 

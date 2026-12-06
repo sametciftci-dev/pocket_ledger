@@ -9,6 +9,9 @@ abstract interface class AccountRepository {
   /// expenses.
   Stream<List<AccountBalance>> watchBalances();
 
+  /// The accounts of [watchAccounts], read once.
+  Future<List<Account>> getAccounts();
+
   Future<Result<Account>> getById(String id);
 
   /// Creates the account if [account.id] is new, otherwise updates it.

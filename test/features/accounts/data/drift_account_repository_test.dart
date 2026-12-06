@@ -93,6 +93,7 @@ void main() {
 
     final names = (await repo.watchAccounts().first).map((a) => a.name);
     expect(names, ['beta', 'zeta', 'Alpha']);
+    expect(await repo.getAccounts(), await repo.watchAccounts().first);
   });
 
   test('balance is opening + income - expenses, skipping deleted', () async {
@@ -122,6 +123,26 @@ void main() {
     await pumpEventQueue();
     await sub.cancel();
     expect(seen, [0, -300]);
+  });
+
+  test('balances update when an account is added or changed', () async {
+    await repo.save(account('a1'));
+    final seen = <List<String>>[];
+    final sub = repo
+        .watchBalances()
+        .map((b) => [for (final x in b) '${x.account.name} ${x.balance.minor}'])
+        .listen(seen.add);
+    await pumpEventQueue();
+    await repo.save(account('a2', name: 'Wallet', opening: 500));
+    await pumpEventQueue();
+    await repo.save(account('a1', name: 'Bank'));
+    await pumpEventQueue();
+    await sub.cancel();
+    expect(seen, [
+      ['Card 0'],
+      ['Card 0', 'Wallet 500'],
+      ['Bank 0', 'Wallet 500'],
+    ]);
   });
 
   group('getById and delete', () {

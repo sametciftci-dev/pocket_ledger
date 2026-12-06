@@ -24,8 +24,15 @@ Category category(
   String id, {
   String name = 'Groceries',
   EntryKind kind = EntryKind.expense,
-}) =>
-    Category(id: id, name: name, kind: kind, icon: 'groceries', colorIndex: 0);
+  String icon = 'groceries',
+  int colorIndex = 0,
+}) => Category(
+  id: id,
+  name: name,
+  kind: kind,
+  icon: icon,
+  colorIndex: colorIndex,
+);
 
 Transaction tx(
   String id, {
