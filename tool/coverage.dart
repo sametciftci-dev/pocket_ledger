@@ -14,9 +14,10 @@ final _excluded = [
   RegExp(r'lib/l10n/app_localizations.*\.dart$'),
   // Table declarations: read by the code generator, never run.
   RegExp(r'lib/core/database/tables\.dart$'),
-  // Opens the platform database file; runs in the app and the
-  // integration test, not in unit tests (which use an in-memory database).
-  RegExp(r'lib/core/database/connection\.dart$'),
+  // Open the platform database (file, or browser storage on the web); they
+  // run in the app and the integration test, not in unit tests, which use
+  // an in-memory database.
+  RegExp(r'lib/core/database/connection(_native|_web)?\.dart$'),
 ];
 
 void main(List<String> args) {
