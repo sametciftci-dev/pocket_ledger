@@ -187,6 +187,19 @@ Some details worth knowing:
 - Search runs in Dart, not with SQL `LIKE`, because SQLite folds only
   ASCII letters and the app is used in German and Turkish.
 
+### Opening the database on each platform
+
+[`connection.dart`](lib/core/database/connection.dart) uses a conditional
+export: on mobile `connection_native.dart` opens a file through
+drift_flutter; on the web `connection_web.dart` loads SQLite as WebAssembly
+(`web/sqlite3.wasm`, with `web/drift_worker.js`). The web version tries
+each storage the browser offers, best first, and checks it with a
+throwaway database before using it, falling back to memory. This came from
+a real failure: an embedded browser reported shared workers but blocked
+their network requests, and the demo stayed blank. The two web files are
+pinned to the package versions; `tool/check_web_assets.dart` checks them
+in CI.
+
 ### What happens when a repository saves
 
 Take `DriftTransactionRepository.save`:
