@@ -28,6 +28,8 @@ jobs:
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed lib test tool
       - run: flutter analyze --fatal-infos
+      - name: Check web/ SQLite files match the package versions
+        run: dart run tool/check_web_assets.dart
       - run: flutter test --coverage
       - name: Check coverage (85% minimum) and make the badge
         run: dart run tool/coverage.dart --badge=coverage.svg --min=85
