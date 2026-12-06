@@ -53,3 +53,16 @@ app.*.map.json
 !.env.example
 test/goldens/failures/
 supabase/tests/node_modules/
+
+# Store signing and publishing credentials. Never commit these.
+android/key.properties
+*.jks
+*.keystore
+*.p8
+*.p12
+*.mobileprovision
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/
+fastlane/test_output/
+vendor/bundle/

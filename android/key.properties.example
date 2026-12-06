@@ -1,0 +1,9 @@
+# Copy to android/key.properties (ignored by git) for store builds.
+# Create the upload key once with:
+#   keytool -genkey -v -keystore ~/keys/pocket_ledger_upload.jks \
+#     -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+# Keep the .jks file and the passwords outside the repository.
+storeFile=/Users/you/keys/pocket_ledger_upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=
