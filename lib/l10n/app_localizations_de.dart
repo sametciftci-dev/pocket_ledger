@@ -504,4 +504,52 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get demoNoteStreaming => 'Streaming';
+
+  @override
+  String get iconGroceries => 'Lebensmittel';
+
+  @override
+  String get iconEatingOut => 'Essen gehen';
+
+  @override
+  String get iconTransport => 'Verkehr';
+
+  @override
+  String get iconHousing => 'Wohnen';
+
+  @override
+  String get iconUtilities => 'Nebenkosten';
+
+  @override
+  String get iconShopping => 'Einkaufen';
+
+  @override
+  String get iconHealth => 'Gesundheit';
+
+  @override
+  String get iconEntertainment => 'Unterhaltung';
+
+  @override
+  String get iconTravel => 'Reisen';
+
+  @override
+  String get iconEducation => 'Bildung';
+
+  @override
+  String get iconGifts => 'Geschenke';
+
+  @override
+  String get iconPets => 'Haustiere';
+
+  @override
+  String get iconSalary => 'Gehalt';
+
+  @override
+  String get iconSideIncome => 'Nebeneinkommen';
+
+  @override
+  String get iconSavings => 'Sparen';
+
+  @override
+  String get iconOther => 'Sonstiges';
 }

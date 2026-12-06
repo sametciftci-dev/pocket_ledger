@@ -963,6 +963,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Streaming'**
   String get demoNoteStreaming;
+
+  /// Names of the category icons, read as tooltips and by screen readers in the icon picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get iconGroceries;
+
+  /// No description provided for @iconEatingOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Eating out'**
+  String get iconEatingOut;
+
+  /// No description provided for @iconTransport.
+  ///
+  /// In en, this message translates to:
+  /// **'Transport'**
+  String get iconTransport;
+
+  /// No description provided for @iconHousing.
+  ///
+  /// In en, this message translates to:
+  /// **'Housing'**
+  String get iconHousing;
+
+  /// No description provided for @iconUtilities.
+  ///
+  /// In en, this message translates to:
+  /// **'Utilities'**
+  String get iconUtilities;
+
+  /// No description provided for @iconShopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get iconShopping;
+
+  /// No description provided for @iconHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get iconHealth;
+
+  /// No description provided for @iconEntertainment.
+  ///
+  /// In en, this message translates to:
+  /// **'Entertainment'**
+  String get iconEntertainment;
+
+  /// No description provided for @iconTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get iconTravel;
+
+  /// No description provided for @iconEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get iconEducation;
+
+  /// No description provided for @iconGifts.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get iconGifts;
+
+  /// No description provided for @iconPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get iconPets;
+
+  /// No description provided for @iconSalary.
+  ///
+  /// In en, this message translates to:
+  /// **'Salary'**
+  String get iconSalary;
+
+  /// No description provided for @iconSideIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'Side income'**
+  String get iconSideIncome;
+
+  /// No description provided for @iconSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Savings'**
+  String get iconSavings;
+
+  /// No description provided for @iconOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get iconOther;
 }
 
 class _AppLocalizationsDelegate

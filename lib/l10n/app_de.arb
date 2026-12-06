@@ -143,5 +143,21 @@
   "demoTravelCard": "Reisekarte",
   "demoNoteSalary": "Monatsgehalt",
   "demoNotePass": "Monatskarte",
-  "demoNoteStreaming": "Streaming"
+  "demoNoteStreaming": "Streaming",
+  "iconGroceries": "Lebensmittel",
+  "iconEatingOut": "Essen gehen",
+  "iconTransport": "Verkehr",
+  "iconHousing": "Wohnen",
+  "iconUtilities": "Nebenkosten",
+  "iconShopping": "Einkaufen",
+  "iconHealth": "Gesundheit",
+  "iconEntertainment": "Unterhaltung",
+  "iconTravel": "Reisen",
+  "iconEducation": "Bildung",
+  "iconGifts": "Geschenke",
+  "iconPets": "Haustiere",
+  "iconSalary": "Gehalt",
+  "iconSideIncome": "Nebeneinkommen",
+  "iconSavings": "Sparen",
+  "iconOther": "Sonstiges"
 }

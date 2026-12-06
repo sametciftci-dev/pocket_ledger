@@ -290,5 +290,22 @@
   "demoTravelCard": "Travel card",
   "demoNoteSalary": "Monthly salary",
   "demoNotePass": "Monthly pass",
-  "demoNoteStreaming": "Streaming"
+  "demoNoteStreaming": "Streaming",
+  "iconGroceries": "Groceries",
+  "@iconGroceries": {"description": "Names of the category icons, read as tooltips and by screen readers in the icon picker."},
+  "iconEatingOut": "Eating out",
+  "iconTransport": "Transport",
+  "iconHousing": "Housing",
+  "iconUtilities": "Utilities",
+  "iconShopping": "Shopping",
+  "iconHealth": "Health",
+  "iconEntertainment": "Entertainment",
+  "iconTravel": "Travel",
+  "iconEducation": "Education",
+  "iconGifts": "Gifts",
+  "iconPets": "Pets",
+  "iconSalary": "Salary",
+  "iconSideIncome": "Side income",
+  "iconSavings": "Savings",
+  "iconOther": "Other"
 }

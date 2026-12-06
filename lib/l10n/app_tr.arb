@@ -143,5 +143,21 @@
   "demoTravelCard": "Seyahat kartı",
   "demoNoteSalary": "Aylık maaş",
   "demoNotePass": "Aylık abonman",
-  "demoNoteStreaming": "Dijital yayın aboneliği"
+  "demoNoteStreaming": "Dijital yayın aboneliği",
+  "iconGroceries": "Market alışverişi",
+  "iconEatingOut": "Dışarıda yemek",
+  "iconTransport": "Ulaşım",
+  "iconHousing": "Konut",
+  "iconUtilities": "Faturalar",
+  "iconShopping": "Alışveriş",
+  "iconHealth": "Sağlık",
+  "iconEntertainment": "Eğlence",
+  "iconTravel": "Seyahat",
+  "iconEducation": "Eğitim",
+  "iconGifts": "Hediyeler",
+  "iconPets": "Evcil hayvanlar",
+  "iconSalary": "Maaş",
+  "iconSideIncome": "Ek gelir",
+  "iconSavings": "Birikim",
+  "iconOther": "Diğer"
 }

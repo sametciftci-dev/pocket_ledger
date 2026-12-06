@@ -503,4 +503,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoNoteStreaming => 'Streaming';
+
+  @override
+  String get iconGroceries => 'Groceries';
+
+  @override
+  String get iconEatingOut => 'Eating out';
+
+  @override
+  String get iconTransport => 'Transport';
+
+  @override
+  String get iconHousing => 'Housing';
+
+  @override
+  String get iconUtilities => 'Utilities';
+
+  @override
+  String get iconShopping => 'Shopping';
+
+  @override
+  String get iconHealth => 'Health';
+
+  @override
+  String get iconEntertainment => 'Entertainment';
+
+  @override
+  String get iconTravel => 'Travel';
+
+  @override
+  String get iconEducation => 'Education';
+
+  @override
+  String get iconGifts => 'Gifts';
+
+  @override
+  String get iconPets => 'Pets';
+
+  @override
+  String get iconSalary => 'Salary';
+
+  @override
+  String get iconSideIncome => 'Side income';
+
+  @override
+  String get iconSavings => 'Savings';
+
+  @override
+  String get iconOther => 'Other';
 }

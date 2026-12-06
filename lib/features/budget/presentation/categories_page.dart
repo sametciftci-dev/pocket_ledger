@@ -184,7 +184,7 @@ class _CategoryFormState extends State<_CategoryForm> {
                 for (final MapEntry(:key, :value) in CategoryIcons.all.entries)
                   IconButton(
                     isSelected: key == _icon,
-                    tooltip: key,
+                    tooltip: CategoryIcons.label(l10n, key),
                     style: IconButton.styleFrom(
                       backgroundColor: key == _icon
                           ? scheme.secondaryContainer

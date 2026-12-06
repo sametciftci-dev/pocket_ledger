@@ -501,4 +501,52 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get demoNoteStreaming => 'Dijital yayın aboneliği';
+
+  @override
+  String get iconGroceries => 'Market alışverişi';
+
+  @override
+  String get iconEatingOut => 'Dışarıda yemek';
+
+  @override
+  String get iconTransport => 'Ulaşım';
+
+  @override
+  String get iconHousing => 'Konut';
+
+  @override
+  String get iconUtilities => 'Faturalar';
+
+  @override
+  String get iconShopping => 'Alışveriş';
+
+  @override
+  String get iconHealth => 'Sağlık';
+
+  @override
+  String get iconEntertainment => 'Eğlence';
+
+  @override
+  String get iconTravel => 'Seyahat';
+
+  @override
+  String get iconEducation => 'Eğitim';
+
+  @override
+  String get iconGifts => 'Hediyeler';
+
+  @override
+  String get iconPets => 'Evcil hayvanlar';
+
+  @override
+  String get iconSalary => 'Maaş';
+
+  @override
+  String get iconSideIncome => 'Ek gelir';
+
+  @override
+  String get iconSavings => 'Birikim';
+
+  @override
+  String get iconOther => 'Diğer';
 }
