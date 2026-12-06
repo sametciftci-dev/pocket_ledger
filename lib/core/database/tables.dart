@@ -111,3 +111,33 @@ class Outbox extends Table {
   @override
   Set<Column<Object>> get primaryKey => {entity, recordId};
 }
+
+/// Small values the sync engine keeps between runs, by key: the last pulled
+/// `seq` per table and the user the local data belongs to. Not synced.
+@DataClassName('SyncStateRow')
+class SyncState extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {key};
+}
+
+/// Local changes that lost to a newer version from another device (last
+/// writer wins). Both versions are kept as JSON so the user can see what
+/// was replaced. Not synced.
+@DataClassName('SyncConflictRow')
+class SyncConflicts extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get entity => text()();
+  TextColumn get recordId => text()();
+
+  /// The local version that was replaced.
+  TextColumn get localJson => text()();
+
+  /// The version from the server that was kept.
+  TextColumn get remoteJson => text()();
+
+  /// When the conflict was found (ms since the epoch, UTC).
+  IntColumn get detectedAt => integer()();
+}

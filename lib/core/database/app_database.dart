@@ -7,6 +7,7 @@ import '../../features/categories/domain/category.dart';
 import '../error/failure.dart';
 import '../error/result.dart';
 import '../time/clock.dart';
+import 'app_database.steps.dart';
 import 'tables.dart';
 
 part 'app_database.g.dart';
@@ -21,6 +22,8 @@ part 'app_database.g.dart';
     BudgetLimits,
     ExchangeRateCache,
     Outbox,
+    SyncState,
+    SyncConflicts,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -29,13 +32,18 @@ class AppDatabase extends _$AppDatabase {
   final Clock clock;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) => m.createAll(),
-    // Later schema versions add their steps here, tested with the schema
-    // snapshots in drift_schemas/.
+    // Each step is tested against the schema snapshots in drift_schemas/.
+    onUpgrade: stepByStep(
+      from1To2: (m, schema) async {
+        await m.createTable(schema.syncState);
+        await m.createTable(schema.syncConflicts);
+      },
+    ),
   );
 
   /// Now, as stored in `created_at` and `updated_at`.
