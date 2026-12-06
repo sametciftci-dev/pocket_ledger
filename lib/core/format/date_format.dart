@@ -8,13 +8,15 @@ class LedgerDateFormat {
     : _month = DateFormat.yMMMM(locale),
       _monthShort = DateFormat.MMM(locale),
       _day = DateFormat.MMMEd(locale),
-      _date = DateFormat.yMMMd(locale);
+      _date = DateFormat.yMMMd(locale),
+      _dateTime = DateFormat.yMMMd(locale).add_jm();
 
   final String locale;
   final DateFormat _month;
   final DateFormat _monthShort;
   final DateFormat _day;
   final DateFormat _date;
+  final DateFormat _dateTime;
 
   /// "December 2026".
   String month(YearMonth m) => _month.format(DateTime(m.year, m.month));
@@ -28,4 +30,7 @@ class LedgerDateFormat {
 
   /// "Dec 5, 2026".
   String date(LocalDate d) => _date.format(d.toDateTime());
+
+  /// "Dec 5, 2026, 9:41 AM", in the device's time zone.
+  String dateTime(DateTime t) => _dateTime.format(t.toLocal());
 }

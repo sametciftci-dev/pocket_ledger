@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../../features/accounts/data/drift_account_repository.dart';
 import '../../features/accounts/domain/account_repository.dart';
@@ -11,6 +12,10 @@ import '../../features/categories/domain/category_repository.dart';
 import '../../features/rates/data/cached_exchange_rate_repository.dart';
 import '../../features/rates/data/frankfurter_client.dart';
 import '../../features/rates/domain/exchange_rate_repository.dart';
+import '../../features/sync/data/supabase_auth_repository.dart';
+import '../../features/sync/data/supabase_sync_remote.dart';
+import '../../features/sync/data/sync_engine.dart';
+import '../../features/sync/domain/auth_repository.dart';
 import '../../features/transactions/data/drift_transaction_repository.dart';
 import '../../features/transactions/domain/transaction_repository.dart';
 import '../config/app_config.dart';
@@ -30,9 +35,11 @@ final GetIt getIt = GetIt.instance;
 /// the app is in this one function.
 ///
 /// Tests pass an in-memory [database] executor, a fake [clock] and a fake
-/// [httpClient].
+/// [httpClient]. [supabase] is the initialized client outside demo mode;
+/// without it nothing that syncs is registered.
 Future<void> configureDependencies({
   required AppConfig config,
+  SupabaseClient? supabase,
   QueryExecutor? database,
   Clock clock = const SystemClock(),
   IdGenerator ids = const UuidGenerator(),
@@ -73,18 +80,27 @@ Future<void> configureDependencies({
         ids: ids,
         clock: clock,
       ),
-    )
-    ..registerSingleton<BlocFactory>(
-      BlocFactory(
-        accounts: getIt(),
-        categories: getIt(),
-        transactions: getIt(),
-        budgets: getIt(),
-        rates: getIt(),
-        ids: ids,
-        clock: clock,
-      ),
     );
+  if (supabase != null) {
+    getIt
+      ..registerSingleton<AuthRepository>(SupabaseAuthRepository(supabase.auth))
+      ..registerSingleton<SyncEngine>(
+        SyncEngine(db: db, remote: SupabaseSyncRemote(supabase)),
+      );
+  }
+  getIt.registerSingleton<BlocFactory>(
+    BlocFactory(
+      accounts: getIt(),
+      categories: getIt(),
+      transactions: getIt(),
+      budgets: getIt(),
+      rates: getIt(),
+      ids: ids,
+      clock: clock,
+      auth: getIt.isRegistered<AuthRepository>() ? getIt() : null,
+      syncEngine: getIt.isRegistered<SyncEngine>() ? getIt() : null,
+    ),
+  );
 }
 
 /// Removes every registration and closes the database, for tests.

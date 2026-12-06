@@ -7,6 +7,9 @@ abstract final class Routes {
   static const accounts = '/accounts';
   static const settings = '/settings';
 
+  /// Sign in for sync, above everything else.
+  static const signIn = '/settings/sign-in';
+
   /// The editor for a new transaction, above the tabs.
   static const newTransaction = '/transactions/new';
 

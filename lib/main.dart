@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'core/config/app_config.dart';
@@ -10,7 +11,16 @@ import 'l10n/app_localizations.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final config = AppConfig.fromEnvironment();
-  await configureDependencies(config: config);
+  SupabaseClient? supabase;
+  if (!config.isDemoMode) {
+    // Restores the session saved on this device, if there is one.
+    await Supabase.initialize(
+      url: config.supabaseUrl,
+      publishableKey: config.supabasePublishableKey,
+    );
+    supabase = Supabase.instance.client;
+  }
+  await configureDependencies(config: config, supabase: supabase);
   if (config.isDemoMode) {
     // The demo starts with six months of sample data, named in the
     // language the app will open in.

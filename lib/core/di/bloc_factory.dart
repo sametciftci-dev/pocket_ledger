@@ -6,6 +6,10 @@ import '../../features/categories/domain/category_repository.dart';
 import '../../features/insights/presentation/insights_cubit.dart';
 import '../../features/overview/presentation/overview_cubit.dart';
 import '../../features/rates/domain/exchange_rate_repository.dart';
+import '../../features/sync/data/sync_engine.dart';
+import '../../features/sync/domain/auth_repository.dart';
+import '../../features/sync/presentation/sign_in_cubit.dart';
+import '../../features/sync/presentation/sync_bloc.dart';
 import '../../features/transactions/domain/transaction_repository.dart';
 import '../../features/transactions/presentation/transaction_form_bloc.dart';
 import '../../features/transactions/presentation/transactions_bloc.dart';
@@ -26,6 +30,8 @@ class BlocFactory {
     required this.rates,
     required this.ids,
     required this.clock,
+    this.auth,
+    this.syncEngine,
   });
 
   final AccountRepository accounts;
@@ -35,6 +41,12 @@ class BlocFactory {
   final ExchangeRateRepository rates;
   final IdGenerator ids;
   final Clock clock;
+
+  /// Sign-in and sync; both null in demo mode, where sync is off.
+  final AuthRepository? auth;
+  final SyncEngine? syncEngine;
+
+  bool get hasSync => auth != null && syncEngine != null;
 
   OverviewCubit overview(Currency mainCurrency) => OverviewCubit(
     transactions: transactions,
@@ -86,4 +98,12 @@ class BlocFactory {
     clock: clock,
     mainCurrency: mainCurrency,
   );
+
+  /// Null in demo mode.
+  SyncBloc? sync() => hasSync
+      ? (SyncBloc(auth: auth!, engine: syncEngine!)..add(const SyncStarted()))
+      : null;
+
+  /// Null in demo mode.
+  SignInCubit? signIn() => auth == null ? null : SignInCubit(auth!);
 }

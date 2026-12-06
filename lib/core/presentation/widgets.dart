@@ -275,11 +275,13 @@ void showMessage(BuildContext context, String message) {
     ..showSnackBar(SnackBar(content: Text(message)));
 }
 
-/// Asks before deleting. Returns `true` if the user confirmed.
+/// Asks before deleting (or another step that loses data, named by
+/// [confirmLabel]). Returns `true` if the user confirmed.
 Future<bool> confirmDelete(
   BuildContext context, {
   required String title,
   required String message,
+  String? confirmLabel,
 }) async {
   final l10n = AppLocalizations.of(context);
   final result = await showDialog<bool>(
@@ -297,7 +299,7 @@ Future<bool> confirmDelete(
           style: TextButton.styleFrom(
             foregroundColor: Theme.of(context).colorScheme.error,
           ),
-          child: Text(l10n.delete),
+          child: Text(confirmLabel ?? l10n.delete),
         ),
       ],
     ),

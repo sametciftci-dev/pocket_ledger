@@ -5,13 +5,17 @@ import 'package:http/testing.dart';
 import 'package:pocket_ledger/core/config/app_config.dart';
 import 'package:pocket_ledger/core/database/app_database.dart';
 import 'package:pocket_ledger/core/demo/demo_seeder.dart';
+import 'package:pocket_ledger/core/di/bloc_factory.dart';
 import 'package:pocket_ledger/core/di/injection.dart';
 import 'package:pocket_ledger/core/time/clock.dart';
 import 'package:pocket_ledger/features/accounts/domain/account_repository.dart';
 import 'package:pocket_ledger/features/budget/domain/budget_repository.dart';
 import 'package:pocket_ledger/features/categories/domain/category_repository.dart';
 import 'package:pocket_ledger/features/rates/domain/exchange_rate_repository.dart';
+import 'package:pocket_ledger/features/sync/data/sync_engine.dart';
+import 'package:pocket_ledger/features/sync/domain/auth_repository.dart';
 import 'package:pocket_ledger/features/transactions/domain/transaction_repository.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 void main() {
   tearDown(resetDependencies);
@@ -35,5 +39,36 @@ void main() {
     expect(getIt<BudgetRepository>(), isNotNull);
     expect(getIt<ExchangeRateRepository>(), isNotNull);
     expect(getIt<DemoSeeder>(), isNot(same(getIt<DemoSeeder>())));
+  });
+
+  test('registers sync only with a Supabase client', () async {
+    await configureDependencies(
+      config: const AppConfig(),
+      database: NativeDatabase.memory(),
+      httpClient: MockClient((_) async => http.Response('', 500)),
+    );
+    expect(getIt.isRegistered<AuthRepository>(), isFalse);
+    expect(getIt.isRegistered<SyncEngine>(), isFalse);
+    expect(getIt<BlocFactory>().hasSync, isFalse);
+    expect(getIt<BlocFactory>().sync(), isNull);
+    expect(getIt<BlocFactory>().signIn(), isNull);
+    await resetDependencies();
+
+    final client = SupabaseClient('https://example.supabase.co', 'key');
+    addTearDown(client.dispose);
+    await configureDependencies(
+      config: const AppConfig(
+        supabaseUrl: 'https://example.supabase.co',
+        supabasePublishableKey: 'key',
+      ),
+      supabase: client,
+      database: NativeDatabase.memory(),
+      httpClient: MockClient((_) async => http.Response('', 500)),
+    );
+    expect(getIt<AuthRepository>(), isNotNull);
+    expect(getIt<SyncEngine>(), isNotNull);
+    expect(getIt<BlocFactory>().hasSync, isTrue);
+    final cubit = getIt<BlocFactory>().signIn()!;
+    await cubit.close();
   });
 }

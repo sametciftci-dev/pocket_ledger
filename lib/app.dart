@@ -11,6 +11,7 @@ import 'core/design_system/design_system.dart';
 import 'core/di/bloc_factory.dart';
 import 'core/router/app_router.dart';
 import 'features/settings/presentation/app_settings_cubit.dart';
+import 'features/sync/presentation/sync_bloc.dart';
 import 'l10n/app_localizations.dart';
 
 /// The app's languages. English comes first because Flutter falls back to
@@ -40,14 +41,38 @@ class PocketLedgerApp extends StatefulWidget {
 class _PocketLedgerAppState extends State<PocketLedgerApp> {
   late final GoRouter _router = widget.router ?? createRouter();
 
+  /// Lives as long as the app, so sync runs on every screen. Null in demo
+  /// mode.
+  late final SyncBloc? _sync = widget.blocs.sync();
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      // Back in the foreground: fetch what other devices changed.
+      onResume: () => _sync?.add(const SyncRequested()),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _sync?.close();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => MultiRepositoryProvider(
     providers: [
       RepositoryProvider.value(value: widget.config),
       RepositoryProvider.value(value: widget.blocs),
     ],
-    child: BlocProvider(
-      create: (_) => AppSettingsCubit(),
+    child: MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => AppSettingsCubit()),
+        if (_sync case final sync?) BlocProvider.value(value: sync),
+      ],
       child: MaterialApp.router(
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         debugShowCheckedModeBanner: false,
