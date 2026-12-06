@@ -7,7 +7,7 @@ Contents:
 
 1. [Stage 1: startup, design system, navigation](#stage-1-startup-design-system-navigation)
 2. [Stage 2: domain, Drift, repositories](#stage-2-domain-drift-repositories)
-3. Stage 3: screens and blocs (coming)
+3. [Stage 3: screens, blocs, widget and golden tests](#stage-3-screens-blocs-widget-and-golden-tests)
 4. Stage 4: sync with Supabase (coming)
 5. Stage 5: app lock, secure storage, localization, accessibility (coming)
 6. Stage 6: web demo and release (coming)
@@ -265,6 +265,133 @@ and a fixed random seed makes it the same on every run.
 
 ---
 
+## Stage 3: screens, blocs, widget and golden tests
+
+### How a screen gets its state
+
+Each tab is a page plus one Bloc or Cubit in the feature's `presentation/`
+folder. The page creates its bloc through
+[`BlocFactory`](lib/core/di/bloc_factory.dart), which holds the
+repositories, the id generator and the clock:
+
+```dart
+BlocProvider(
+  create: (context) =>
+      context.read<BlocFactory>().budget(context.mainCurrency)..start(),
+  child: Builder(
+    builder: (context) => MainCurrencyListener(
+      onChanged: context.read<BudgetCubit>().setMainCurrency,
+      child: const _BudgetView(),
+    ),
+  ),
+)
+```
+
+`BlocFactory` is registered in get_it and handed to `PocketLedgerApp`,
+which provides it to the tree. Widgets never read `getIt`; tests build the
+same factory around an in-memory database and a fake clock
+([`test/helpers/test_app.dart`](test/helpers/test_app.dart)).
+
+Most screens combine several streams: the overview needs this month's
+totals, the account balances, the budget and the latest transactions.
+[`combineLatest`](lib/core/presentation/combine.dart) waits until every
+stream has a value, then emits the list of latest values whenever one of
+them changes, and the cubit turns that into one state. A save anywhere
+updates every open screen, because every query is a Drift `watch`.
+
+### Bloc or Cubit
+
+- [`TransactionsBloc`](lib/features/transactions/presentation/transactions_bloc.dart):
+  the list with month, kind, account and search filters. Search is
+  debounced (300 ms) and every filter change restarts the query
+  (`restartable()`), so an old query never overwrites a newer one.
+- [`TransactionFormBloc`](lib/features/transactions/presentation/transaction_form_bloc.dart):
+  the editor. Submit and delete are `droppable()`, so a double tap saves
+  once. Errors show only after the first Save (`showErrors`).
+- Cubits for the rest: overview, accounts, budget, insights and app
+  settings. Their actions are direct calls that return a `Failure?`, which
+  the page turns into a snackbar with
+  [`failureMessage`](lib/core/presentation/failure_message.dart).
+
+### Money on screen
+
+Amounts are formatted per locale (`€1,000.00`, `1.000,00 €`) with a real
+minus sign (U+2212). A total that needed conversion carries a `≈` and is
+read by screen readers as "approx.", and a note under it names the date
+of the rates ([`RatesNote`](lib/core/presentation/widgets.dart)). The main
+currency is an app setting; `MainCurrencyListener` passes a change to the
+cubits, which convert again without a new query.
+
+### The screens
+
+- **Overview**: what is left this month, income and spending, total
+  balance over all accounts, the budget and the five latest transactions.
+- **Transactions**: grouped by day with each day's net, filters as chips,
+  search in notes, swipe to delete after a confirmation.
+- **Editor**: a full-screen dialog route (`/transactions/new`,
+  `/transactions/edit/:id`) for amount, kind, account, category, date and
+  note.
+- **Budget**: the month's limits with progress, categories without a limit,
+  "copy last month", and the categories screen (name, icon, colour).
+- **Insights**: spending by category (donut), six months of income and
+  spending (bars), and spending per day. Each chart has a text description
+  for screen readers, such as "Largest: Food, €80.00, 89 percent".
+- **Accounts**: balances in their own currency, add, edit, archive and
+  delete. A currency cannot change once the account has transactions.
+
+### Two bugs found on the way
+
+- `watchBalances` listened to the account list with `asyncExpand`, which
+  only switches to a new inner stream after the old one ends. A Drift
+  stream never ends, so adding or renaming an account did not update the
+  balances. It now uses `combineLatest`; a repository test covers it.
+- The budget limit dialog disposed its text controller when the dialog's
+  future completed, while the closing animation still used it. The dialog
+  is now a `StatefulWidget` that owns the controller.
+
+### Widget tests and Drift
+
+Widget tests run in a fake-async zone, and Drift does part of its work
+outside it. Three rules keep the tests reliable:
+
+- One-off reads use `get()`, not `watch().first`. A watched query's first
+  value may never arrive in the fake zone, which is why the repositories
+  gained `getAccounts()` and `getCategories()`.
+- The database is closed inside the test while frames are pumped
+  (`TestApp.closeIn`), after the app has been unmounted.
+- When a filter goes back to an earlier query, Drift may reuse a cached
+  stream whose next value comes outside the fake clock. `settleData()`
+  gives it one real event-loop turn.
+
+For the same reason the budget and insights cubits no longer wait for the
+old subscription to be cancelled before watching a new month.
+
+### Golden tests
+
+[`test/goldens/screens_golden_test.dart`](test/goldens/screens_golden_test.dart)
+renders the four tabs on the sample ledger in light and dark, English and
+German, and the overview also at 2x: 18 images. They load the real fonts
+(Inter and the Material icons) from the font manifest, and accept a
+difference of up to 0.5% of the pixels, because anti-aliasing varies
+between machines. Fonts render differently on Linux, so they are tagged
+`golden` and run in a macOS CI job; the Linux job runs everything else with
+coverage. To update them after a deliberate change:
+
+```bash
+flutter test --tags golden --update-goldens
+```
+
+### Tests
+
+- Blocs and cubits: `bloc_test` against the real repositories on an
+  in-memory database, with a fixed clock and fake exchange rates.
+- Screens: every tab, the editor, accounts, budget and categories, with
+  the actions a user takes (save, validation messages, filters, search,
+  swipe to delete, month switching, archive, delete).
+- Formatting and failure messages in all three languages.
+
+---
+
 ## Interview questions
 
 **Why get_it without injectable?**
@@ -323,6 +450,16 @@ failing loudly is right.
 Two offline devices setting the same limit would create two records. With
 an id derived from category and month they write the same record, and
 last-writer-wins resolves it.
+
+**Why a `BlocFactory` instead of reading get_it in widgets?**
+Widgets then depend on one plain object, not on a global. Tests hand the
+app a factory built around an in-memory database and a fake clock, and the
+same widgets run unchanged.
+
+**Why are the goldens only run on macOS?**
+Text rendering differs between platforms, so an image made on a Mac fails
+on Linux. Running them on one platform keeps them strict; a small pixel
+tolerance absorbs anti-aliasing differences between machines.
 
 **Why is there no `.env` in the repository?**
 Secrets never go in git. `.env.example` documents the keys, `.env` is

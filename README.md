@@ -7,36 +7,42 @@
 **[Live demo →](https://sametciftci-dev.github.io/pocket_ledger/)** (web build in
 demo mode: sample data, stays in your browser)
 
+<p>
+  <img src="docs/screenshots/overview.png" width="260" alt="Overview: what is left this month, income, spending, total balance and budget">
+  <img src="docs/screenshots/transactions.png" width="260" alt="Transactions grouped by day, with search and filters">
+  <img src="docs/screenshots/insights_dark.png" width="260" alt="Insights in dark mode: spending by category and the last six months">
+</p>
+
 An offline-first personal finance app for iOS, Android and the web, built
 with Flutter: accounts, income and expenses, monthly budgets per category,
 charts, several currencies, and sync with Supabase when there is a
 connection.
 
-> **Work in progress: stage 2/6.** Done so far: project structure, design
-> system, navigation shell, CI, the web demo pipeline, and the data layer
-> (domain, Drift database, repositories, exchange rates, demo data). The
-> screens below the tabs are placeholders until stage 3; screenshots follow
-> then.
+> **Work in progress: stage 3/6.** Done so far: project structure, design
+> system, navigation, CI, the web demo pipeline, the data layer (domain,
+> Drift database, repositories, exchange rates, demo data) and all screens
+> with their blocs, widget tests and golden tests. Sync with Supabase
+> follows in stage 4.
 
 ## What this project demonstrates
 
 | Area | How | Status |
 | --- | --- | --- |
-| Architecture | Clean Architecture per feature (data / domain / presentation), shared code in `core/` | Domain and data done |
-| State management | flutter_bloc: Bloc for event-heavy flows, Cubit for simple state | Stage 3 |
-| Dependency injection | get_it, wired by hand in one file ([ADR-003](DECISIONS.md#adr-003-get_it-wired-by-hand-no-injectable)) | In place |
+| Architecture | Clean Architecture per feature (data / domain / presentation), shared code in `core/` | Done |
+| State management | flutter_bloc: Bloc for event-heavy flows (debounced search, restartable queries, droppable submit), Cubit for simple state | Done |
+| Dependency injection | get_it, wired by hand in one file ([ADR-003](DECISIONS.md#adr-003-get_it-wired-by-hand-no-injectable)); blocs through a `BlocFactory` | Done |
 | Navigation | go_router, `StatefulShellRoute` with four tabs; bottom bar on phones, rail on wide screens | Done |
 | Design system | Tokens, explicit light and dark colour roles, type scale, shared components | Done |
-| Accessibility | WCAG AA contrast checked by a unit test, 200% text scale tested, tap target and label guidelines tested | Done for the shell |
-| Localization | English, German, Turkish with gen-l10n | Done for the shell |
+| Accessibility | WCAG AA contrast checked by a unit test, 200% text scale tested, tap target and label guidelines tested, charts described to screen readers | Screens done; full audit in stage 5 |
+| Localization | English, German, Turkish with gen-l10n; amounts and dates per locale | Done for all screens |
 | Local database | Drift (SQLite), WASM on the web; money as integer minor units | Done |
 | Offline sync | Outbox, last-writer-wins with a conflict log, retry with backoff | Outbox in place; engine in stage 4 |
 | Backend | Supabase tables, row-level security, migrations in this repo | Stage 4 |
 | Security | Biometric lock (local_auth), flutter_secure_storage | Stage 5 |
 | Error handling | Sealed `Result` and `Failure` types at repository boundaries | Done |
 | Multi-currency | ECB rates from Frankfurter, cached offline; sums kept per currency until converted | Done |
-| Testing | Unit, bloc, widget, golden, integration; 85% minimum coverage enforced in CI | Unit tests for domain, repositories (in-memory SQLite) and rates |
-| CI/CD | Format, analyze, test, coverage badge, Android APK, iOS build, web demo on GitHub Pages, fastlane lanes | CI and Pages in place; fastlane in stage 6 |
+| Testing | Unit, bloc, widget, golden, integration; 85% minimum coverage enforced in CI | Unit, bloc, widget and golden tests; integration tests in stage 6 |
+| CI/CD | Format, analyze, test, coverage badge, goldens on macOS, Android APK, iOS build, web demo on GitHub Pages, fastlane lanes | CI and Pages in place; fastlane in stage 6 |
 
 ## Architecture
 
@@ -87,10 +93,14 @@ lib/
     accounts/ categories/ transactions/ budget/ rates/
       domain/             entities and repository interfaces
       data/               Drift (and HTTP) implementations
-    */presentation/       screens (stage 3)
+    overview/ insights/ settings/
+    */presentation/       pages, blocs and cubits
+  core/presentation/      formatting, shared widgets, failure messages
   l10n/                   app_en.arb, app_de.arb, app_tr.arb (+ generated)
 drift_schemas/            schema snapshots for migration tests
 test/                     mirrors lib/
+test/goldens/             golden images (run on macOS, tag `golden`)
+docs/screenshots/         README screenshots
 tool/coverage.dart        coverage check and badge, skips generated code
 ```
 
@@ -135,8 +145,9 @@ dart run build_runner build
 ## Tests
 
 ```bash
-flutter test --coverage
+flutter test --coverage --exclude-tags golden
 dart run tool/coverage.dart --min=85
+flutter test --tags golden    # on macOS; add --update-goldens after a deliberate UI change
 ```
 
 Repository tests run against an in-memory SQLite database with a fake
@@ -146,12 +157,18 @@ against WCAG AA. The shell tests switch tabs, open pushed screens, check the
 navigation rail on wide screens, all three languages, and lay the app out at
 200% text size on a small phone.
 
+Bloc and widget tests run the real repositories on an in-memory database
+with a fixed clock. The screen tests add, edit and delete transactions,
+use the filters and search, set budget limits and manage accounts and
+categories. Golden tests render the four tabs in light and dark, English
+and German ([ADR-017](DECISIONS.md#adr-017-golden-tests-on-macos-only-with-real-fonts-and-a-tolerance)).
+
 ## CI/CD
 
 - **[CI](.github/workflows/ci.yml)**: format, `flutter analyze --fatal-infos`,
   tests with an 85% coverage minimum, coverage badge; a release APK (signed
   with the debug key, for testing only) as a build artifact; an iOS release
-  build without code signing.
+  build without code signing; golden tests in a macOS job.
 - **[Web demo](.github/workflows/pages.yml)**: every push to `main` builds
   the web app in demo mode and publishes it to GitHub Pages.
 

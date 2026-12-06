@@ -278,3 +278,58 @@ and JPY.
 **Consequences.** Works offline after the first start with a connection.
 Rates are daily reference rates, not the rate a bank charged; the UI says
 so.
+
+## ADR-016: Blocs are created through a BlocFactory
+
+**Context.** Pages create their blocs, and ADR-003 keeps `getIt` out of
+widgets. Blocs need repositories, the id generator, the clock, and some
+need the locale or the main currency.
+
+**Decision.** One `BlocFactory` (`lib/core/di/bloc_factory.dart`) with a
+method per bloc. It is registered in get_it, passed to `PocketLedgerApp`
+and provided to the tree; a page calls
+`context.read<BlocFactory>().budget(currency)` in its `BlocProvider`.
+Screens that combine several queries use `combineLatest` and build one
+state from the latest values.
+
+**Consequences.** Widgets depend on one plain object. Widget tests build
+the factory around an in-memory database, a fake clock and fake rates, and
+run the real app. Adding a bloc means adding a method to the factory.
+
+## ADR-017: Golden tests on macOS only, with real fonts and a tolerance
+
+**Context.** Golden images catch layout and theme regressions that widget
+tests do not see. By default Flutter tests draw text in a box font, and
+real fonts render differently on Linux and macOS.
+
+**Decision.** The golden tests load the app's fonts from the font manifest
+(Inter and the Material icons) and compare with a tolerance of 0.5% of the
+pixels. They are tagged `golden`; CI runs them in a macOS job and runs all
+other tests with coverage on Linux. Other widget tests keep the box font,
+so they do not depend on font metrics. The images cover the four tabs in
+light and dark, English and German, plus the overview at 2x.
+
+**Consequences.** The images show what users see, and a failure uploads
+the differences as a CI artifact. Images must be updated on a Mac
+(`flutter test --tags golden --update-goldens`). A change below 0.5% of
+the pixels, such as one wrong character, can pass; the widget tests check
+the text itself.
+
+## ADR-018: One-off reads use get(), not watch().first
+
+**Context.** Widget tests run in a fake-async zone. Drift finishes part of
+its stream work outside that zone, so `watch().first` could wait forever
+in a widget test, and waiting for a stream subscription's cancel could
+block a month switch.
+
+**Decision.** Repositories offer one-off reads (`getAccounts()`,
+`getCategories()`, `getById`) for code that needs a value once, such as
+the transaction editor and the demo seeder. Streams are only listened to.
+Cubits cancel the old subscription without awaiting it before watching a
+new month; a cancelled subscription delivers no more events. The test
+helpers close the database inside the test while frames are pumped, and
+`settleData()` gives Drift one real event-loop turn when a cached stream is
+reused.
+
+**Consequences.** Widget tests run the real repositories on SQLite and stay
+deterministic. The repository interfaces have a few more methods.
