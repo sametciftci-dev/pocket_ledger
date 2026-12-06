@@ -6,6 +6,14 @@
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>de</string>
+		<string>tr</string>
+	</array>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Face ID unlocks Pocket Ledger when the app lock is on.</string>
 	<key>CFBundleDisplayName</key>
 	<string>Pocket Ledger</string>
 	<key>CFBundleExecutable</key>

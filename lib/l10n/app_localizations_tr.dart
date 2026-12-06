@@ -75,13 +75,6 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bakiyeleri izlemek için nakit ya da banka kartı ekle.';
 
   @override
-  String get emptySettingsTitle => 'Ayarlar';
-
-  @override
-  String get emptySettingsMessage =>
-      'Para birimi, dil, tema ve uygulama kilidi burada olacak.';
-
-  @override
   String get save => 'Kaydet';
 
   @override
@@ -706,4 +699,89 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get syncSignOutSyncFailed =>
       'Tüm değişiklikler gönderilemediği için oturumun açık kaldı.';
+
+  @override
+  String get settingsGeneral => 'Genel';
+
+  @override
+  String get settingsMainCurrency => 'Ana para birimi';
+
+  @override
+  String get settingsMainCurrencyHint =>
+      'Tüm hesapların toplamı bu para biriminde gösterilir.';
+
+  @override
+  String get settingsLanguage => 'Dil';
+
+  @override
+  String get languageSystem => 'Cihazın dili';
+
+  @override
+  String get settingsTheme => 'Tema';
+
+  @override
+  String get themeSystem => 'Cihaz ayarı';
+
+  @override
+  String get themeLight => 'Açık';
+
+  @override
+  String get themeDark => 'Koyu';
+
+  @override
+  String get settingsSecurity => 'Güvenlik';
+
+  @override
+  String get settingsAppLock => 'Uygulama kilidi';
+
+  @override
+  String get settingsAppLockHint =>
+      'Uygulamayı açmak için Face ID, parmak izi veya cihaz şifresi iste.';
+
+  @override
+  String get settingsAppLockReason => 'Uygulama kilidini açmak için doğrula';
+
+  @override
+  String get settingsAppLockUnavailable =>
+      'Uygulama kilidini kullanmak için bu cihazda bir şifre veya biyometri ayarla.';
+
+  @override
+  String get lockTitle => 'Pocket Ledger kilitli';
+
+  @override
+  String get lockUnlock => 'Kilidi aç';
+
+  @override
+  String get lockReason => 'Pocket Ledger kilidini aç';
+
+  @override
+  String get lockFailed => 'Tanınmadı. Tekrar dene.';
+
+  @override
+  String get lockLockedOut =>
+      'Çok fazla deneme. Daha sonra tekrar dene veya önce cihazın kilidini şifresiyle aç.';
+
+  @override
+  String get currencyEur => 'Euro';
+
+  @override
+  String get currencyUsd => 'ABD doları';
+
+  @override
+  String get currencyGbp => 'İngiliz sterlini';
+
+  @override
+  String get currencyChf => 'İsviçre frangı';
+
+  @override
+  String get currencyTry => 'Türk lirası';
+
+  @override
+  String get currencyPln => 'Polonya zlotisi';
+
+  @override
+  String get currencySek => 'İsveç kronu';
+
+  @override
+  String get currencyJpy => 'Japon yeni';
 }

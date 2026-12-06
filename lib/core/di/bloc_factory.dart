@@ -4,8 +4,12 @@ import '../../features/budget/domain/budget_repository.dart';
 import '../../features/budget/presentation/budget_cubit.dart';
 import '../../features/categories/domain/category_repository.dart';
 import '../../features/insights/presentation/insights_cubit.dart';
+import '../../features/lock/domain/device_auth.dart';
+import '../../features/lock/presentation/app_lock_cubit.dart';
 import '../../features/overview/presentation/overview_cubit.dart';
 import '../../features/rates/domain/exchange_rate_repository.dart';
+import '../../features/settings/domain/settings_repository.dart';
+import '../../features/settings/presentation/app_settings_cubit.dart';
 import '../../features/sync/data/sync_engine.dart';
 import '../../features/sync/domain/auth_repository.dart';
 import '../../features/sync/presentation/sign_in_cubit.dart';
@@ -30,6 +34,8 @@ class BlocFactory {
     required this.rates,
     required this.ids,
     required this.clock,
+    required this.settings,
+    required this.deviceAuth,
     this.auth,
     this.syncEngine,
   });
@@ -41,6 +47,8 @@ class BlocFactory {
   final ExchangeRateRepository rates;
   final IdGenerator ids;
   final Clock clock;
+  final SettingsRepository settings;
+  final DeviceAuth deviceAuth;
 
   /// Sign-in and sync; both null in demo mode, where sync is off.
   final AuthRepository? auth;
@@ -106,4 +114,10 @@ class BlocFactory {
 
   /// Null in demo mode.
   SignInCubit? signIn() => auth == null ? null : SignInCubit(auth!);
+
+  AppSettingsCubit appSettings(AppSettings initial) =>
+      AppSettingsCubit(settings, initial);
+
+  AppLockCubit appLock({required bool enabled}) =>
+      AppLockCubit(auth: deviceAuth, clock: clock, enabled: enabled);
 }

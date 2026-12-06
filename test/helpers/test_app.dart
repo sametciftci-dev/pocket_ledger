@@ -14,7 +14,9 @@ import 'package:pocket_ledger/features/transactions/data/drift_transaction_repos
 
 import 'database.dart';
 import 'fake_auth.dart';
+import 'fake_device_auth.dart';
 import 'fake_rates.dart';
+import 'fake_settings.dart';
 import 'fake_sync_remote.dart';
 
 /// The real repositories on an in-memory database, a fixed clock
@@ -23,9 +25,16 @@ import 'fake_sync_remote.dart';
 /// With [auth], sync is on: a real engine talks to [server], an in-memory
 /// one unless given.
 class TestApp {
-  TestApp({FakeRates? rates, this.auth, FakeSyncRemote? server})
-    : rates = rates ?? FakeRates(),
-      server = server ?? FakeSyncRemote() {
+  TestApp({
+    FakeRates? rates,
+    this.auth,
+    FakeSyncRemote? server,
+    FakeSettings? settings,
+    FakeDeviceAuth? deviceAuth,
+  }) : rates = rates ?? FakeRates(),
+       server = server ?? FakeSyncRemote(),
+       settings = settings ?? FakeSettings(),
+       deviceAuth = deviceAuth ?? FakeDeviceAuth() {
     db = testDatabase(clock);
     accounts = DriftAccountRepository(db);
     categories = DriftCategoryRepository(db);
@@ -39,6 +48,8 @@ class TestApp {
       rates: this.rates,
       ids: ids,
       clock: clock,
+      settings: this.settings,
+      deviceAuth: this.deviceAuth,
       auth: auth,
       syncEngine: auth == null ? null : SyncEngine(db: db, remote: this.server),
     );
@@ -49,6 +60,8 @@ class TestApp {
   final FakeRates rates;
   final FakeAuth? auth;
   final FakeSyncRemote server;
+  final FakeSettings settings;
+  final FakeDeviceAuth deviceAuth;
   late final AppDatabase db;
   late final DriftAccountRepository accounts;
   late final DriftCategoryRepository categories;

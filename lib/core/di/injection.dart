@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:get_it/get_it.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show SupabaseClient;
 
 import '../../features/accounts/data/drift_account_repository.dart';
@@ -9,9 +10,13 @@ import '../../features/budget/data/drift_budget_repository.dart';
 import '../../features/budget/domain/budget_repository.dart';
 import '../../features/categories/data/drift_category_repository.dart';
 import '../../features/categories/domain/category_repository.dart';
+import '../../features/lock/data/local_auth_device_auth.dart';
+import '../../features/lock/domain/device_auth.dart';
 import '../../features/rates/data/cached_exchange_rate_repository.dart';
 import '../../features/rates/data/frankfurter_client.dart';
 import '../../features/rates/domain/exchange_rate_repository.dart';
+import '../../features/settings/data/prefs_settings_repository.dart';
+import '../../features/settings/domain/settings_repository.dart';
 import '../../features/sync/data/supabase_auth_repository.dart';
 import '../../features/sync/data/supabase_sync_remote.dart';
 import '../../features/sync/data/sync_engine.dart';
@@ -35,8 +40,9 @@ final GetIt getIt = GetIt.instance;
 /// the app is in this one function.
 ///
 /// Tests pass an in-memory [database] executor, a fake [clock] and a fake
-/// [httpClient]. [supabase] is the initialized client outside demo mode;
-/// without it nothing that syncs is registered.
+/// [httpClient], and may replace the [settings] store and [deviceAuth].
+/// [supabase] is the initialized client outside demo mode; without it
+/// nothing that syncs is registered.
 Future<void> configureDependencies({
   required AppConfig config,
   SupabaseClient? supabase,
@@ -44,6 +50,8 @@ Future<void> configureDependencies({
   Clock clock = const SystemClock(),
   IdGenerator ids = const UuidGenerator(),
   http.Client? httpClient,
+  SettingsRepository? settings,
+  DeviceAuth? deviceAuth,
 }) async {
   getIt
     ..registerSingleton<AppConfig>(config)
@@ -56,6 +64,10 @@ Future<void> configureDependencies({
       ),
       dispose: (db) => db.close(),
     )
+    ..registerSingleton<SettingsRepository>(
+      settings ?? PrefsSettingsRepository(SharedPreferencesAsync()),
+    )
+    ..registerSingleton<DeviceAuth>(deviceAuth ?? LocalAuthDeviceAuth())
     ..registerSingleton<http.Client>(
       httpClient ?? http.Client(),
       dispose: (c) => c.close(),
@@ -97,6 +109,8 @@ Future<void> configureDependencies({
       rates: getIt(),
       ids: ids,
       clock: clock,
+      settings: getIt(),
+      deviceAuth: getIt(),
       auth: getIt.isRegistered<AuthRepository>() ? getIt() : null,
       syncEngine: getIt.isRegistered<SyncEngine>() ? getIt() : null,
     ),

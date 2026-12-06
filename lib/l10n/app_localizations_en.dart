@@ -75,13 +75,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add cash or a bank card to track balances.';
 
   @override
-  String get emptySettingsTitle => 'Settings';
-
-  @override
-  String get emptySettingsMessage =>
-      'Currency, language, theme and app lock will live here.';
-
-  @override
   String get save => 'Save';
 
   @override
@@ -708,4 +701,89 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get syncSignOutSyncFailed =>
       'Not all changes could be sent, so you are still signed in.';
+
+  @override
+  String get settingsGeneral => 'General';
+
+  @override
+  String get settingsMainCurrency => 'Main currency';
+
+  @override
+  String get settingsMainCurrencyHint =>
+      'Totals across accounts are shown in this currency.';
+
+  @override
+  String get settingsLanguage => 'Language';
+
+  @override
+  String get languageSystem => 'Device language';
+
+  @override
+  String get settingsTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'Device setting';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get settingsSecurity => 'Security';
+
+  @override
+  String get settingsAppLock => 'App lock';
+
+  @override
+  String get settingsAppLockHint =>
+      'Ask for Face ID, fingerprint or the device passcode to open the app.';
+
+  @override
+  String get settingsAppLockReason => 'Confirm to turn on the app lock';
+
+  @override
+  String get settingsAppLockUnavailable =>
+      'Set up a passcode or biometrics on this device to use the app lock.';
+
+  @override
+  String get lockTitle => 'Pocket Ledger is locked';
+
+  @override
+  String get lockUnlock => 'Unlock';
+
+  @override
+  String get lockReason => 'Unlock Pocket Ledger';
+
+  @override
+  String get lockFailed => 'Not recognized. Try again.';
+
+  @override
+  String get lockLockedOut =>
+      'Too many attempts. Try again later, or unlock the device with its passcode first.';
+
+  @override
+  String get currencyEur => 'Euro';
+
+  @override
+  String get currencyUsd => 'US dollar';
+
+  @override
+  String get currencyGbp => 'British pound';
+
+  @override
+  String get currencyChf => 'Swiss franc';
+
+  @override
+  String get currencyTry => 'Turkish lira';
+
+  @override
+  String get currencyPln => 'Polish złoty';
+
+  @override
+  String get currencySek => 'Swedish krona';
+
+  @override
+  String get currencyJpy => 'Japanese yen';
 }

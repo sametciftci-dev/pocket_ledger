@@ -37,7 +37,14 @@ extension PumpApp on WidgetTester {
 
     final testApp = app ?? TestApp();
     addTearDown(() => testApp.closeIn(this));
-    await pumpWidget(PocketLedgerApp(config: config, blocs: testApp.blocs));
+    await pumpWidget(
+      PocketLedgerApp(
+        config: config,
+        blocs: testApp.blocs,
+        // What the app would load from the device at start.
+        settings: testApp.settings.saved,
+      ),
+    );
     await pumpAndSettle();
     return testApp;
   }

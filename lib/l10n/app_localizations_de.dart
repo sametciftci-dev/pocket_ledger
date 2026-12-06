@@ -75,13 +75,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Füge Bargeld oder eine Bankkarte hinzu, um Salden zu verfolgen.';
 
   @override
-  String get emptySettingsTitle => 'Einstellungen';
-
-  @override
-  String get emptySettingsMessage =>
-      'Hier stellst du Währung, Sprache, Design und App-Sperre ein.';
-
-  @override
   String get save => 'Speichern';
 
   @override
@@ -715,4 +708,90 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get syncSignOutSyncFailed =>
       'Nicht alle Änderungen konnten gesendet werden, du bist daher noch angemeldet.';
+
+  @override
+  String get settingsGeneral => 'Allgemein';
+
+  @override
+  String get settingsMainCurrency => 'Hauptwährung';
+
+  @override
+  String get settingsMainCurrencyHint =>
+      'Summen über alle Konten werden in dieser Währung angezeigt.';
+
+  @override
+  String get settingsLanguage => 'Sprache';
+
+  @override
+  String get languageSystem => 'Sprache des Geräts';
+
+  @override
+  String get settingsTheme => 'Design';
+
+  @override
+  String get themeSystem => 'Wie das Gerät';
+
+  @override
+  String get themeLight => 'Hell';
+
+  @override
+  String get themeDark => 'Dunkel';
+
+  @override
+  String get settingsSecurity => 'Sicherheit';
+
+  @override
+  String get settingsAppLock => 'App-Sperre';
+
+  @override
+  String get settingsAppLockHint =>
+      'Face ID, Fingerabdruck oder den Gerätecode zum Öffnen der App verlangen.';
+
+  @override
+  String get settingsAppLockReason =>
+      'Bestätige, um die App-Sperre einzuschalten';
+
+  @override
+  String get settingsAppLockUnavailable =>
+      'Richte auf diesem Gerät einen Code oder Biometrie ein, um die App-Sperre zu nutzen.';
+
+  @override
+  String get lockTitle => 'Pocket Ledger ist gesperrt';
+
+  @override
+  String get lockUnlock => 'Entsperren';
+
+  @override
+  String get lockReason => 'Pocket Ledger entsperren';
+
+  @override
+  String get lockFailed => 'Nicht erkannt. Versuche es noch einmal.';
+
+  @override
+  String get lockLockedOut =>
+      'Zu viele Versuche. Versuche es später noch einmal oder entsperre zuerst das Gerät mit seinem Code.';
+
+  @override
+  String get currencyEur => 'Euro';
+
+  @override
+  String get currencyUsd => 'US-Dollar';
+
+  @override
+  String get currencyGbp => 'Britisches Pfund';
+
+  @override
+  String get currencyChf => 'Schweizer Franken';
+
+  @override
+  String get currencyTry => 'Türkische Lira';
+
+  @override
+  String get currencyPln => 'Polnischer Złoty';
+
+  @override
+  String get currencySek => 'Schwedische Krone';
+
+  @override
+  String get currencyJpy => 'Japanischer Yen';
 }

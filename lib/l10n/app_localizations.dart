@@ -220,18 +220,6 @@ abstract class AppLocalizations {
   /// **'Add cash or a bank card to track balances.'**
   String get emptyAccountsMessage;
 
-  /// No description provided for @emptySettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get emptySettingsTitle;
-
-  /// No description provided for @emptySettingsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Currency, language, theme and app lock will live here.'**
-  String get emptySettingsMessage;
-
   /// No description provided for @save.
   ///
   /// In en, this message translates to:
@@ -1293,6 +1281,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not all changes could be sent, so you are still signed in.'**
   String get syncSignOutSyncFailed;
+
+  /// No description provided for @settingsGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get settingsGeneral;
+
+  /// No description provided for @settingsMainCurrency.
+  ///
+  /// In en, this message translates to:
+  /// **'Main currency'**
+  String get settingsMainCurrency;
+
+  /// No description provided for @settingsMainCurrencyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Totals across accounts are shown in this currency.'**
+  String get settingsMainCurrencyHint;
+
+  /// No description provided for @settingsLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get settingsLanguage;
+
+  /// No description provided for @languageSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Device language'**
+  String get languageSystem;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get settingsTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'Device setting'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @settingsSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get settingsSecurity;
+
+  /// No description provided for @settingsAppLock.
+  ///
+  /// In en, this message translates to:
+  /// **'App lock'**
+  String get settingsAppLock;
+
+  /// No description provided for @settingsAppLockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for Face ID, fingerprint or the device passcode to open the app.'**
+  String get settingsAppLockHint;
+
+  /// No description provided for @settingsAppLockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm to turn on the app lock'**
+  String get settingsAppLockReason;
+
+  /// No description provided for @settingsAppLockUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a passcode or biometrics on this device to use the app lock.'**
+  String get settingsAppLockUnavailable;
+
+  /// No description provided for @lockTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pocket Ledger is locked'**
+  String get lockTitle;
+
+  /// No description provided for @lockUnlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock'**
+  String get lockUnlock;
+
+  /// No description provided for @lockReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Unlock Pocket Ledger'**
+  String get lockReason;
+
+  /// No description provided for @lockFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not recognized. Try again.'**
+  String get lockFailed;
+
+  /// No description provided for @lockLockedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later, or unlock the device with its passcode first.'**
+  String get lockLockedOut;
+
+  /// No description provided for @currencyEur.
+  ///
+  /// In en, this message translates to:
+  /// **'Euro'**
+  String get currencyEur;
+
+  /// No description provided for @currencyUsd.
+  ///
+  /// In en, this message translates to:
+  /// **'US dollar'**
+  String get currencyUsd;
+
+  /// No description provided for @currencyGbp.
+  ///
+  /// In en, this message translates to:
+  /// **'British pound'**
+  String get currencyGbp;
+
+  /// No description provided for @currencyChf.
+  ///
+  /// In en, this message translates to:
+  /// **'Swiss franc'**
+  String get currencyChf;
+
+  /// No description provided for @currencyTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Turkish lira'**
+  String get currencyTry;
+
+  /// No description provided for @currencyPln.
+  ///
+  /// In en, this message translates to:
+  /// **'Polish złoty'**
+  String get currencyPln;
+
+  /// No description provided for @currencySek.
+  ///
+  /// In en, this message translates to:
+  /// **'Swedish krona'**
+  String get currencySek;
+
+  /// No description provided for @currencyJpy.
+  ///
+  /// In en, this message translates to:
+  /// **'Japanese yen'**
+  String get currencyJpy;
 }
 
 class _AppLocalizationsDelegate
