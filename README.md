@@ -330,15 +330,21 @@ flutter drive --driver=test_driver/integration_test.dart --target=integration_te
 
 ## Development process
 
-> _Draft, to be finalized by the author._
+I defined the product scope, the architecture and the key technical
+decisions: Bloc with the repository pattern, an offline-first Drift store
+with an outbox, last-writer-wins sync with a conflict log, and integer
+money. These are recorded in [DECISIONS.md](DECISIONS.md).
 
-I set the architecture, the technical decisions (recorded in
-[DECISIONS.md](DECISIONS.md)) and the scope of each stage. Claude Code was
-used agentically for the implementation and the tests, stage by stage. I
-reviewed every change before it was committed, and each stage ended with a
-review before it was pushed.
+Implementation and tests were written with Claude Code as an agentic coding
+tool, in six staged milestones. Each stage ended with a checkpoint: I
+reviewed the summary, the design decisions and the test results before
+approving the push, and redirected the work where needed (for example,
+keeping demo data out of sync, adding a "sync first" option on sign-out,
+and narrowing the scope).
 
-[WALKTHROUGH.md](WALKTHROUGH.md) explains the code layer by layer.
+Quality gates were automated rather than trusted: strict analysis, 375
+tests at 92.5% coverage, golden tests, Postgres/RLS checks in CI, and
+accessibility audits.
 
 ## License
 
