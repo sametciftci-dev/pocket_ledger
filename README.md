@@ -46,6 +46,8 @@ connection.
 
 ## Architecture
 
+For a guided tour of the code, layer by layer, see [CODE_TOUR.md](CODE_TOUR.md).
+
 ```mermaid
 flowchart TB
   subgraph presentation["presentation (per feature)"]
