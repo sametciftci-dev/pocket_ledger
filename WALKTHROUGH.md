@@ -9,7 +9,7 @@ Contents:
 2. [Stage 2: domain, Drift, repositories](#stage-2-domain-drift-repositories)
 3. [Stage 3: screens, blocs, widget and golden tests](#stage-3-screens-blocs-widget-and-golden-tests)
 4. [Stage 4: sync with Supabase](#stage-4-sync-with-supabase)
-5. Stage 5: app lock, secure storage, localization, accessibility (coming)
+5. [Stage 5: settings, app lock, secure storage, accessibility](#stage-5-settings-app-lock-secure-storage-accessibility)
 6. Stage 6: web demo and release (coming)
 
 At the end: [what happens when a transaction is added](#what-happens-when-a-transaction-is-added)
@@ -499,9 +499,13 @@ On success the page closes; the `SyncBloc` sees the new user through
 
 The settings page shows [`SyncSection`](lib/features/sync/presentation/sync_section.dart):
 the account, the status line, the number of changes waiting and of
-conflicts, "Sync now" and "Sign out". Sign-out asks first and says how many
-changes would be lost. In demo mode the section only explains that sync
-needs a Supabase project.
+conflicts, "Sync now" and "Sign out". Sign-out asks first. With unsent
+changes the dialog says how many and offers "Sync first" next to "Sign out
+anyway": `SignOutRequested(syncFirst: true)` waits for a running sync, runs
+one, and signs out only if it succeeded and `SyncEngine.pendingCount()` is
+zero (a rejected entry waiting for its backoff counts as unsent). Otherwise
+the user stays signed in and a message says the changes could not be sent.
+In demo mode the section only explains that sync needs a Supabase project.
 
 ### Keeping the demo out of sync
 
@@ -525,6 +529,134 @@ seeding.
   offline status, "Sync now" and sign-out.
 - SQL: row-level security, the trigger and the constraints on PGlite.
 - Drift migration from schema 1 to 2 (the two new sync tables), with data.
+
+## Stage 5: settings, app lock, secure storage, accessibility
+
+### Settings
+
+[`AppSettings`](lib/features/settings/domain/app_settings.dart) holds the
+main currency, the language (`system`, `en`, `de`, `tr`), the theme
+(`system`, `light`, `dark`) and whether the app lock is on.
+[`PrefsSettingsRepository`](lib/features/settings/data/prefs_settings_repository.dart)
+stores each one under its own key in shared preferences, as enum names and
+the currency code, and falls back to the default for anything it does not
+recognise, so a renamed value never crashes the start (ADR-024).
+
+`main.dart` loads the settings before `runApp`, so the first frame has the
+chosen theme and language and there is no flash of the wrong one.
+[`AppSettingsCubit`](lib/features/settings/presentation/app_settings_cubit.dart)
+lives for the app's lifetime in `app.dart`. A `BlocBuilder` around
+`MaterialApp.router` sets `themeMode` and `locale` from it, so a change
+applies at once to every screen. Each setter emits first and then saves,
+and skips a value that did not change.
+
+The [settings page](lib/features/settings/presentation/settings_page.dart)
+has three cards: General (currency, language, theme), Security (the app
+lock, not on the web) and Sync. Each choice opens a `SimpleDialog` with the
+current option checked. Language names are written in their own language
+("Deutsch", "Türkçe") and each one carries its own `locale`, so a screen
+reader pronounces it correctly.
+
+### The app lock
+
+The rules are in [`AppLockCubit`](lib/features/lock/presentation/app_lock_cubit.dart)
+and are plain Dart, tested with a fake clock (ADR-026):
+
+| Event | Effect |
+| --- | --- |
+| Start with the lock on | locked |
+| `inactive` (app switcher, a system sheet) | content covered |
+| `hidden` / `paused` | covered, time noted |
+| `resumed` after 30 s or more | locked |
+| `resumed` sooner | cover removed |
+| prompt succeeds | unlocked |
+| prompt says `unavailable` (no passcode) | unlocked, lock turned off |
+| failed, cancelled, locked out | stays locked, message on the lock screen |
+
+The system prompt makes the app `inactive` for a moment. Without a guard
+every prompt would cover and re-lock the app, so lifecycle changes are
+ignored while `unlocking` is true.
+
+[`AppLockGate`](lib/features/lock/presentation/app_lock_gate.dart) is
+returned by `MaterialApp.builder`, so it sits above the navigator and
+covers dialogs too. It listens with an `AppLifecycleListener` and shows the
+prompt after the first frame and whenever the app becomes locked. The app
+stays built underneath (no state is lost), inside `ExcludeSemantics`,
+`ExcludeFocus` and `IgnorePointer` while hidden. The lock screen has a
+title, the reason for the last failure in a live region, and an "Unlock"
+button. A cancelled prompt does not reopen by itself; the user taps Unlock.
+
+[`LocalAuthDeviceAuth`](lib/features/lock/data/local_auth_device_auth.dart)
+is the only class that knows `local_auth`. It maps the plugin's error codes
+to five results (`success`, `failed`, `canceled`, `lockedOut`,
+`unavailable`) and passes localized titles to the Android and iOS prompts.
+Android needs `FlutterFragmentActivity` and an AppCompat theme (ADR-027),
+and iOS needs `NSFaceIDUsageDescription`.
+
+Turning the lock on runs the prompt first, from the settings switch. Only a
+success saves the setting, so nobody can lock themselves out.
+
+### The session in secure storage
+
+[`SecureSessionStorage`](lib/features/sync/data/secure_session_storage.dart)
+replaces `supabase_flutter`'s default session store on iOS and Android with
+`flutter_secure_storage` (Keychain, Keystore). The iOS item is readable
+after the first unlock and stays on this device (ADR-025). The web keeps
+the default. The publishable key is not a secret; it still comes from
+`.env` or `--dart-define`, never from git.
+
+### Accessibility audit
+
+[`new_screens_accessibility_test.dart`](test/core/accessibility/new_screens_accessibility_test.dart)
+opens Settings in demo mode and signed in with an unsent change, the
+sign-out dialog, the currency picker, sign-in (with validation errors
+showing) and the lock screen. In both themes it checks tap targets (48 dp
+and 44 pt), labels on everything tappable, and text contrast. Each of them
+is also laid out at 200% text on a 320 × 640 screen in English, German and
+Turkish.
+
+The stage 3 test had covered the tabs at 200%, but with an empty database.
+A new test in [`app_shell_test.dart`](test/core/router/app_shell_test.dart)
+seeds the sample ledger first. It found overflows in list rows with an
+amount beside the title, the budget summary and rows on the Overview and
+the Budget tab, the day headers in Transactions, and the card headers with
+"See all" in German. They were fixed with two shared widgets
+in [`widgets.dart`](lib/core/presentation/widgets.dart) (ADR-028):
+
+- `AmountTile`: a list tile whose amount moves under the subtitle from 150%
+  text.
+- `SideBySide`: a label and a value in one row, stacked from 150%.
+
+The sign-out dialog, with two paragraphs and three buttons, is now
+`scrollable` and fits at 200% in Turkish.
+
+Checklist used for each new screen:
+
+- [x] Every control reachable and named for a screen reader (tooltips on
+  icon buttons, labels on fields, headers marked).
+- [x] Tap targets at least 48 × 48 dp.
+- [x] Contrast AA for text, in light and dark.
+- [x] No overflow at 200% text, in every language, on a 320 dp phone.
+- [x] Status changes announced (live regions for the sync status, the
+  sign-up notice and lock failures).
+- [x] Nothing reachable behind a modal layer (lock screen).
+- [x] Language names in their own language and locale.
+
+### Tests
+
+- `AppLockCubit`: start, a short trip away and 30 s away, the cover,
+  prompt results, lifecycle ignored during the prompt, turning the lock on
+  and off.
+- `AppLockGate`: prompt at start, failure and retry, waiting for the button
+  after a cancel, lock-out message, a removed passcode, cover while
+  inactive, re-lock after 30 s, nothing in semantics while locked.
+- `LocalAuthDeviceAuth` with a mocked `LocalAuthentication`, including
+  every error code.
+- Settings: the repository on an in-memory preferences store, the cubit,
+  and screen tests for language, theme, currency and the lock switch.
+- `SecureSessionStorage` on the plugin's in-memory mock.
+- Large-text layout of `AmountTile` and `SideBySide`, and the accessibility
+  tests above.
 
 ---
 
@@ -676,3 +808,41 @@ two users and `anon` and checks what each can read and write (ADR-023).
 **How does the demo stay out of sync?**
 Different database file, an emptied outbox after seeding, and no sync
 engine registered in demo mode (ADR-021). Any one of them would be enough.
+
+**How does the app lock work without storing a PIN?**
+It asks the operating system to authenticate the user (Face ID, Touch ID,
+fingerprint or the device passcode) through `local_auth`. The app only
+gets "yes" or a reason for "no", so there is nothing to store or leak. It
+locks at start and after 30 seconds in the background (ADR-026).
+
+**Why doesn't the prompt lock the app again right away?**
+Showing the system prompt makes the app inactive, which would normally
+cover and re-lock it. The cubit ignores lifecycle changes while a prompt
+is showing.
+
+**How do you keep amounts out of the app switcher?**
+On `inactive` the gate draws a cover over the whole app before the system
+takes its snapshot. Checked by hand on the iOS simulator.
+
+**Where is the refresh token kept?**
+In the Keychain on iOS and the Keystore on Android, not in shared
+preferences. On iOS it is readable after the first unlock, so a background
+sync works, and it never moves to another device in a backup (ADR-025).
+
+**Why are settings not in the database?**
+The database is per user and is wiped on sign-out; the language and theme
+belong to the device. Shared preferences also load in a few milliseconds
+before the first frame (ADR-024).
+
+**What did the accessibility audit find?**
+Rows that overflowed at 200% text once there was real data (amounts next
+to labels, a "See all" button in German), and a dialog that was too tall
+in Turkish. Tests with an empty database had
+missed them. Rows now reflow above 150% text instead of cutting amounts
+(ADR-028).
+
+**What does "Sync first" do when you sign out?**
+It runs a sync and signs out only if nothing is left to send. If the
+network is down or the server rejected a change, the user stays signed in
+and is told why, so nothing is lost without a choice.
+

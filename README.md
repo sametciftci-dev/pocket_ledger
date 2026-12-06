@@ -18,12 +18,13 @@ with Flutter: accounts, income and expenses, monthly budgets per category,
 charts, several currencies, and sync with Supabase when there is a
 connection.
 
-> **Work in progress: stage 4/6.** Done so far: project structure, design
+> **Work in progress: stage 5/6.** Done so far: project structure, design
 > system, navigation, CI, the web demo pipeline, the data layer (domain,
 > Drift database, repositories, exchange rates, demo data), all screens
-> with their blocs, widget tests and golden tests, and sync with Supabase
-> (email sign-in, row-level security, offline outbox, conflict log). The
-> app lock, secure storage and the accessibility audit follow in stage 5.
+> with their blocs, widget tests and golden tests, sync with Supabase
+> (email sign-in, row-level security, offline outbox, conflict log), and
+> settings, the app lock, secure session storage and the accessibility
+> audit. Integration tests, docs and fastlane follow in stage 6.
 
 ## What this project demonstrates
 
@@ -34,12 +35,12 @@ connection.
 | Dependency injection | get_it, wired by hand in one file ([ADR-003](DECISIONS.md#adr-003-get_it-wired-by-hand-no-injectable)); blocs through a `BlocFactory` | Done |
 | Navigation | go_router, `StatefulShellRoute` with four tabs; bottom bar on phones, rail on wide screens | Done |
 | Design system | Tokens, explicit light and dark colour roles, type scale, shared components | Done |
-| Accessibility | WCAG AA contrast checked by a unit test, 200% text scale tested, tap target and label guidelines tested, charts described to screen readers | Screens done; full audit in stage 5 |
-| Localization | English, German, Turkish with gen-l10n; amounts and dates per locale | Done for all screens |
+| Accessibility | WCAG AA contrast checked by a unit test; every screen and dialog laid out at 200% text with data in all languages; tap target, label and contrast guidelines tested in both themes; charts described to screen readers; rows reflow at large text | Done |
+| Localization | English, German, Turkish with gen-l10n; amounts and dates per locale; language picker in Settings, device language by default | Done |
 | Local database | Drift (SQLite), WASM on the web; money as integer minor units | Done |
 | Offline sync | Outbox, pull then push by a server sequence, last-writer-wins with a conflict log, retry with backoff and jitter | Done |
 | Backend | Supabase tables, row-level security, a last-writer-wins trigger, migrations in this repo, tested on Postgres in CI | Done |
-| Security | Biometric lock (local_auth), flutter_secure_storage | Stage 5 |
+| Security | Optional app lock with Face ID, Touch ID, fingerprint or passcode (local_auth), cover in the app switcher; sync session in the Keychain and Keystore (flutter_secure_storage); no secrets in git | Done |
 | Error handling | Sealed `Result` and `Failure` types at repository boundaries | Done |
 | Multi-currency | ECB rates from Frankfurter, cached offline; sums kept per currency until converted | Done |
 | Testing | Unit, bloc, widget, golden, database, integration; 85% minimum coverage enforced in CI | Unit, bloc, widget, golden and database tests; integration tests in stage 6 |
@@ -124,9 +125,11 @@ lib/
       data/               Drift (and HTTP) implementations
     sync/
       domain/             AuthRepository, SyncRemote
-      data/               SyncEngine, Supabase auth and remote
+      data/               SyncEngine, Supabase auth and remote, secure session storage
       presentation/       SyncBloc, sign-in page, settings section
-    overview/ insights/ settings/
+    settings/             AppSettings, stored in shared preferences; settings page
+    lock/                 DeviceAuth (local_auth), AppLockCubit, AppLockGate
+    overview/ insights/
     */presentation/       pages, blocs and cubits
   core/presentation/      formatting, shared widgets, failure messages
   l10n/                   app_en.arb, app_de.arb, app_tr.arb (+ generated)
@@ -224,6 +227,13 @@ use the filters and search, set budget limits and manage accounts and
 categories. Golden tests render the four tabs in light and dark, English
 and German ([ADR-017](DECISIONS.md#adr-017-golden-tests-on-macos-only-with-real-fonts-and-a-tolerance)).
 
+Settings and the app lock are tested with a fake device authenticator: the
+lock at start, a failed and a cancelled attempt, lock-out, the 30-second
+grace period, the cover while inactive, and turning the lock on only after
+a successful prompt. The accessibility tests open Settings (demo and signed
+in), the sign-out and picker dialogs, sign-in and the lock screen, and
+check them in both themes and at 200% text in every language.
+
 Sync is tested at three levels. The engine runs two simulated devices
 against an in-memory server with the same rules as the real one (sequence,
 last-writer-wins): offline edits, conflicts both ways, paging, batches,
@@ -271,7 +281,17 @@ cd supabase/tests && npm ci && npm test
   Supabase Realtime.
 - **Two rare races** in the sync protocol are accepted and documented in
   [ADR-019](DECISIONS.md#adr-019-sync-protocol-server-sequence-last-writer-wins-pull-before-push).
-- **Signing out loses unsent changes.** The confirmation says how many.
+- **"Sign out anyway" loses unsent changes.** The confirmation says how
+  many and offers to sync first.
+- **The local database is not encrypted**
+  ([ADR-008](DECISIONS.md#adr-008-database-encryption-is-optional-not-in-the-first-version)).
+  The device passcode and the optional app lock protect it; the lock is a
+  privacy screen, not encryption.
+- **No app lock on the web**, and the web keeps the sync session in the
+  browser's `localStorage`
+  ([ADR-025](DECISIONS.md#adr-025-the-sync-session-is-kept-in-the-keychain-and-keystore)).
+- **Settings stay on the device.** The main currency, language and theme
+  do not sync ([ADR-024](DECISIONS.md#adr-024-settings-live-in-shared-preferences-not-the-database)).
 
 ## Development process
 

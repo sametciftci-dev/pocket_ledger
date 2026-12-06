@@ -443,8 +443,10 @@ the conflict log and the sync state. The confirmation dialog says how many
 changes have not been sent yet.
 
 **Consequences.** The next user starts clean, and the previous user's data
-comes back from the server when they sign in again. Unsent changes are lost
-on sign-out; the dialog warns about them.
+comes back from the server when they sign in again. With unsent changes the
+dialog offers "Sync first": the app syncs and signs out only if nothing is
+left to send; otherwise it stays signed in and says so. "Sign out anyway"
+drops the unsent changes.
 
 ## ADR-023: The migration is tested on Postgres with PGlite
 
@@ -466,3 +468,103 @@ runs them on every push.
 **Consequences.** The server rules run in about a second without Docker.
 The stand-in is not Supabase itself: the real auth service and PostgREST
 are not involved, so the adapter tests cover the HTTP side separately.
+
+## ADR-024: Settings live in shared preferences, not the database
+
+**Context.** Stage 5 adds four settings: main currency, language, theme and
+the app lock. The database belongs to the signed-in user and is wiped on
+sign-out (ADR-022), and demo mode uses its own database (ADR-021).
+
+**Decision.** Settings are device preferences, stored with
+`SharedPreferencesAsync` behind a `SettingsRepository` interface. They are
+loaded before `runApp`, so the first frame already has the right theme and
+language. Unknown stored values fall back to the defaults. They do not
+sync.
+
+**Consequences.** Signing out or switching between demo and sync mode
+keeps the device's settings, which matches what users expect from a
+language or theme. The main currency does not follow the user to another
+device; with one setting that is a small cost, and syncing it would need a
+settings table with its own conflict rule.
+
+## ADR-025: The sync session is kept in the Keychain and Keystore
+
+**Context.** `supabase_flutter` keeps the session (access and refresh
+token) in plain shared preferences by default. A refresh token lets anyone
+who copies it act as the user until it is revoked.
+
+**Decision.** On iOS and Android the session and the PKCE code verifier go
+through `flutter_secure_storage` (`SecureSessionStorage`,
+`SecurePkceStorage`). On iOS the item is readable after the first unlock
+and is not migrated to another device
+(`first_unlock_this_device`), so a background sync can still read it but a
+backup cannot carry it. The web keeps Supabase's default `localStorage`:
+browsers have no equivalent store, and `flutter_secure_storage`'s web
+version only encrypts with a key kept next to the data.
+
+**Consequences.** The token is protected by the device's hardware-backed
+store on mobile. On the web the session is as safe as the browser profile;
+the README says so. The local database is not encrypted (ADR-008); the
+data on the device is protected by the device passcode and, optionally, the
+app lock.
+
+## ADR-026: App lock: device authentication, 30 s grace, a cover when inactive
+
+**Context.** A finance app should be able to hide its data from someone
+holding an unlocked phone, without forcing a separate PIN.
+
+**Decision.** An optional lock in Settings uses `local_auth` with
+biometrics, with the device passcode as fallback (the plugin default).
+`AppLockCubit` holds the rules; `AppLockGate` wraps the whole router.
+
+- The app starts locked when the lock is on, and locks again after it was
+  in the background for 30 seconds or longer. A quick switch to another
+  app does not ask again.
+- While the app is inactive (app switcher, control centre) a cover
+  replaces the content, so the system snapshot shows no amounts.
+- The system prompt itself makes the app inactive, so lifecycle changes
+  are ignored while it shows; otherwise every prompt would re-lock.
+- Turning the lock on needs a successful authentication, so nobody turns
+  it on without being able to turn it off. Turning it off needs none.
+- If the device has no passcode any more (`unavailable`), the app unlocks
+  and turns the setting off rather than locking the user out of their own
+  data.
+- Under the lock screen the app is excluded from semantics, focus and
+  pointer input, so a screen reader or keyboard cannot reach it.
+- The lock is not offered on the web, which has no device authentication.
+
+**Consequences.** The lock depends on the device's own security, which is
+stronger than an app PIN and needs nothing to be stored. It is a privacy
+screen, not encryption: the data on disk is unchanged (ADR-008).
+
+## ADR-027: Android uses FlutterFragmentActivity and an AppCompat theme
+
+**Context.** `local_auth` shows the biometric prompt through AndroidX
+`BiometricPrompt`, which needs a `FragmentActivity` and an AppCompat theme.
+
+**Decision.** `MainActivity` extends `FlutterFragmentActivity`, the launch
+and normal themes are `Theme.AppCompat.*.NoActionBar` (day and night), and
+`androidx.appcompat` is a direct dependency. The manifest declares
+`USE_BIOMETRIC`.
+
+**Consequences.** A one-time platform change; the debug and release APKs
+build in CI.
+
+## ADR-028: At large text sizes rows reflow instead of truncating amounts
+
+**Context.** The stage 5 audit ran every tab with data at 200% text on a
+320 dp wide screen. Rows that put a label and an amount side by side
+overflowed: the amount alone was wider than the row.
+
+**Decision.** Two shared widgets decide by the text scale. From 150%,
+`AmountTile` moves the amount from the trailing slot of a list tile to
+under the subtitle, and `SideBySide` stacks a label and a value. A card
+header's action takes at most half of the row and wraps. Amounts are never
+shortened with an ellipsis, since a cut-off number is worse than a longer
+row.
+
+**Consequences.** Rows get taller at large text sizes, as the platform
+guidelines expect. Layout at normal sizes is unchanged, and the golden
+images did not move. A test with sample data covers every tab in all three
+languages at 200%.
+
