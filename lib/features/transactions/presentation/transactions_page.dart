@@ -284,14 +284,12 @@ class _DayHeader extends StatelessWidget {
           Space.lg,
           Space.xs,
         ),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: style)),
-            Text(
-              net.map((m) => context.money.format(m, signed: true)).join(' · '),
-              style: style?.tabular,
-            ),
-          ],
+        child: SideBySide(
+          start: Text(label, style: style),
+          end: Text(
+            net.map((m) => context.money.format(m, signed: true)).join(' · '),
+            style: style?.tabular,
+          ),
         ),
       ),
     );

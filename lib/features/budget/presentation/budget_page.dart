@@ -261,29 +261,24 @@ class _LimitTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            item.category.name,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                        if (limit != null)
-                          Text(
-                            l10n.budgetSpentOf(
-                              money.format(item.spent.amount),
-                              money.format(limit),
+                    SideBySide(
+                      start: Text(
+                        item.category.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      end: limit != null
+                          ? Text(
+                              l10n.budgetSpentOf(
+                                money.format(item.spent.amount),
+                                money.format(limit),
+                              ),
+                              style: muted,
+                            )
+                          : Text(
+                              l10n.budgetSpent(money.format(item.spent.amount)),
+                              style: muted,
                             ),
-                            style: muted,
-                          )
-                        else
-                          Text(
-                            l10n.budgetSpent(money.format(item.spent.amount)),
-                            style: muted,
-                          ),
-                      ],
                     ),
                     if (limit != null && left != null) ...[
                       const SizedBox(height: Space.sm),

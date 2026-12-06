@@ -200,7 +200,7 @@ class _BalanceCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
-      child: ListTile(
+      child: AmountTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: Space.lg,
           vertical: Space.xs,
@@ -208,13 +208,8 @@ class _BalanceCard extends StatelessWidget {
         leading: const Icon(Icons.account_balance_wallet_outlined),
         title: Text(l10n.overviewBalance),
         subtitle: Text(l10n.overviewAccountCount(state.accountCount)),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TotalText(state.balance!, style: text.titleMedium),
-            const ExcludeSemantics(child: Icon(Icons.chevron_right)),
-          ],
-        ),
+        amount: TotalText(state.balance!, style: text.titleMedium),
+        trailingIcon: const Icon(Icons.chevron_right),
         onTap: () => context.push(Routes.accounts),
       ),
     );
@@ -247,27 +242,23 @@ class _BudgetCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        l10n.budgetSpentOf(
-                          money.format(spent),
-                          money.format(limit),
-                        ),
-                      ),
+                SideBySide(
+                  start: Text(
+                    l10n.budgetSpentOf(
+                      money.format(spent),
+                      money.format(limit),
                     ),
-                    Text(
-                      left.isNegative
-                          ? l10n.budgetOver(money.format(-left))
-                          : l10n.budgetLeft(money.format(left)),
-                      style: TextStyle(
-                        color: left.isNegative
-                            ? context.ledgerColors.expense
-                            : context.ledgerColors.textMuted,
-                      ),
+                  ),
+                  end: Text(
+                    left.isNegative
+                        ? l10n.budgetOver(money.format(-left))
+                        : l10n.budgetLeft(money.format(left)),
+                    style: TextStyle(
+                      color: left.isNegative
+                          ? context.ledgerColors.expense
+                          : context.ledgerColors.textMuted,
                     ),
-                  ],
+                  ),
                 ),
                 const SizedBox(height: Space.sm),
                 BudgetBar(ratio: budget.ratio),
@@ -302,24 +293,20 @@ class _BudgetRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          item.category.name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
+                  SideBySide(
+                    start: Text(
+                      item.category.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    end: Text(
+                      l10n.budgetSpentOf(
+                        money.format(item.spent.amount),
+                        money.format(item.limit!),
                       ),
-                      Text(
-                        l10n.budgetSpentOf(
-                          money.format(item.spent.amount),
-                          money.format(item.limit!),
-                        ),
-                        style: Theme.of(context).textTheme.bodySmall?.tabular
-                            .copyWith(color: context.ledgerColors.textMuted),
-                      ),
-                    ],
+                      style: Theme.of(context).textTheme.bodySmall?.tabular
+                          .copyWith(color: context.ledgerColors.textMuted),
+                    ),
                   ),
                   const SizedBox(height: Space.xs),
                   BudgetBar(ratio: item.ratio),

@@ -151,6 +151,8 @@ class _SyncSectionBody extends StatelessWidget {
     final choice = await showDialog<_SignOutChoice>(
       context: context,
       builder: (context) => AlertDialog(
+        // Three actions and two paragraphs need to scroll at large text.
+        scrollable: true,
         title: Text(l10n.syncSignOutTitle),
         content: Text(
           '${l10n.syncSignOutMessage}\n\n${l10n.syncSignOutPending(pending)}',

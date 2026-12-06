@@ -126,7 +126,7 @@ class _AccountTile extends StatelessWidget {
       AccountType.cash => l10n.accountTypeCash,
       AccountType.card => l10n.accountTypeCard,
     };
-    return ListTile(
+    return AmountTile(
       leading: CircleAvatar(
         backgroundColor: Theme.of(context).colorScheme.secondaryContainer,
         foregroundColor: Theme.of(context).colorScheme.onSecondaryContainer,
@@ -143,7 +143,7 @@ class _AccountTile extends StatelessWidget {
         [type, a.currency.code, if (a.archived) l10n.archived].join(' · '),
         style: TextStyle(color: muted),
       ),
-      trailing: AmountText(
+      amount: AmountText(
         balance.balance,
         style: Theme.of(context).textTheme.titleMedium
             ?.copyWith(color: a.archived ? muted : null),

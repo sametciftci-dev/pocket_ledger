@@ -29,7 +29,7 @@ class TransactionTile extends StatelessWidget {
       ?item.account?.name,
       if (showDate) context.dates.day(t.date),
     ].join(' · ');
-    return ListTile(
+    return AmountTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: Space.lg),
       leading: CategoryAvatar(item.category),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -41,7 +41,7 @@ class TransactionTile extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
               style: TextStyle(color: context.ledgerColors.textMuted),
             ),
-      trailing: AmountText(t.amount, kind: t.kind),
+      amount: AmountText(t.amount, kind: t.kind),
       onTap: () => context.push(Routes.transaction(t.id)),
     );
   }

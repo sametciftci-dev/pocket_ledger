@@ -149,6 +149,81 @@ class MonthSwitcher extends StatelessWidget {
   }
 }
 
+/// A [ListTile] with an [amount] beside the title, or under it when the
+/// text is so large (150% and up) that both would not fit in one row.
+/// [trailingIcon], such as a chevron, stays at the end either way.
+class AmountTile extends StatelessWidget {
+  const AmountTile({
+    required this.title,
+    required this.amount,
+    this.leading,
+    this.subtitle,
+    this.trailingIcon,
+    this.contentPadding,
+    this.onTap,
+    super.key,
+  });
+
+  final Widget title;
+  final Widget amount;
+  final Widget? leading;
+  final Widget? subtitle;
+  final Widget? trailingIcon;
+  final EdgeInsetsGeometry? contentPadding;
+  final VoidCallback? onTap;
+
+  /// Whether [textScaler] makes text so large that amounts go under titles.
+  static bool stacks(TextScaler textScaler) => textScaler.scale(10) >= 15;
+
+  @override
+  Widget build(BuildContext context) {
+    final stacked = stacks(MediaQuery.textScalerOf(context));
+    final icon = trailingIcon == null
+        ? null
+        : ExcludeSemantics(child: trailingIcon);
+    return ListTile(
+      contentPadding: contentPadding,
+      leading: leading,
+      title: title,
+      subtitle: stacked
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [?subtitle, amount],
+            )
+          : subtitle,
+      trailing: stacked
+          ? icon
+          : icon == null
+          ? amount
+          : Row(mainAxisSize: MainAxisSize.min, children: [amount, icon]),
+      onTap: onTap,
+    );
+  }
+}
+
+/// [start] and [end] in one row with [end] at the end, or one under the
+/// other when text is large (as [AmountTile] decides).
+class SideBySide extends StatelessWidget {
+  const SideBySide({required this.start, required this.end, super.key});
+
+  final Widget start;
+  final Widget end;
+
+  @override
+  Widget build(BuildContext context) =>
+      AmountTile.stacks(MediaQuery.textScalerOf(context))
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [start, end],
+        )
+      : Row(
+          children: [
+            Expanded(child: start),
+            end,
+          ],
+        );
+}
+
 /// A titled card section.
 class SectionCard extends StatelessWidget {
   const SectionCard({
@@ -180,19 +255,29 @@ class SectionCard extends StatelessWidget {
                 left: math.max(0, Space.lg - padding.left),
                 right: math.max(0, Space.lg - padding.right),
               ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title!,
-                        style: Theme.of(context).textTheme.titleMedium,
+              child: LayoutBuilder(
+                builder: (context, constraints) => Row(
+                  children: [
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title!,
+                          style: Theme.of(context).textTheme.titleMedium,
+                        ),
                       ),
                     ),
-                  ),
-                  ?trailing,
-                ],
+                    // At large text sizes the action takes at most half the
+                    // row and wraps, instead of pushing the row off screen.
+                    if (trailing case final trailing?)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxWidth: constraints.maxWidth / 2,
+                        ),
+                        child: trailing,
+                      ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: Space.md),

@@ -8,6 +8,8 @@ import 'package:pocket_ledger/features/settings/presentation/settings_page.dart'
 import 'package:pocket_ledger/l10n/app_localizations.dart';
 
 import '../../helpers/pump_app.dart';
+import '../../helpers/sample_ledger.dart';
+import '../../helpers/test_app.dart';
 
 /// Taps the tab labelled [label] in the bottom bar or rail.
 Future<void> tapTab(WidgetTester tester, String label) async {
@@ -130,6 +132,27 @@ void main() {
         await tester.tap(find.byType(NavigationDestination).at(1));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: '$locale');
+      }
+    });
+
+    testWidgets('lays out every tab with data at 200% text', (tester) async {
+      for (final locale in const [Locale('en'), Locale('de'), Locale('tr')]) {
+        await tester.pumpWidget(const SizedBox());
+        final app = TestApp();
+        await seedSample(app);
+        await tester.pumpLedgerApp(
+          app: app,
+          locale: locale,
+          textScale: 2,
+          size: const Size(320, 640),
+        );
+        await tester.settleData();
+        final tabs = find.byType(NavigationDestination);
+        for (var i = 0; i < tabs.evaluate().length; i++) {
+          await tester.tap(tabs.at(i));
+          await tester.settleData();
+          expect(tester.takeException(), isNull, reason: '$locale tab $i');
+        }
       }
     });
 
