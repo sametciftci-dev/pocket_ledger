@@ -6,11 +6,17 @@
 //   dart run tool/coverage.dart [--badge=coverage.svg] [--min=85]
 import 'dart:io';
 
-/// Generated files are not counted.
+/// Files that are not counted, with the reason.
 final _excluded = [
+  // Generated code.
   RegExp(r'\.g\.dart$'),
   RegExp(r'\.freezed\.dart$'),
   RegExp(r'lib/l10n/app_localizations.*\.dart$'),
+  // Table declarations: read by the code generator, never run.
+  RegExp(r'lib/core/database/tables\.dart$'),
+  // Opens the platform database file; runs in the app and the
+  // integration test, not in unit tests (which use an in-memory database).
+  RegExp(r'lib/core/database/connection\.dart$'),
 ];
 
 void main(List<String> args) {

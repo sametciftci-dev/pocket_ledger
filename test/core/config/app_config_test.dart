@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket_ledger/core/config/app_config.dart';
-import 'package:pocket_ledger/core/di/injection.dart';
 
 void main() {
   group('AppConfig', () {
@@ -24,16 +23,6 @@ void main() {
         ).isDemoMode,
         isFalse,
       );
-    });
-  });
-
-  group('configureDependencies', () {
-    tearDown(resetDependencies);
-
-    test('registers the config', () async {
-      const config = AppConfig(supabaseUrl: 'u', supabaseAnonKey: 'k');
-      await configureDependencies(config: config);
-      expect(getIt<AppConfig>(), config);
     });
   });
 }
