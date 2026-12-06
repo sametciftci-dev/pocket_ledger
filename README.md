@@ -18,11 +18,12 @@ with Flutter: accounts, income and expenses, monthly budgets per category,
 charts, several currencies, and sync with Supabase when there is a
 connection.
 
-> **Work in progress: stage 3/6.** Done so far: project structure, design
+> **Work in progress: stage 4/6.** Done so far: project structure, design
 > system, navigation, CI, the web demo pipeline, the data layer (domain,
-> Drift database, repositories, exchange rates, demo data) and all screens
-> with their blocs, widget tests and golden tests. Sync with Supabase
-> follows in stage 4.
+> Drift database, repositories, exchange rates, demo data), all screens
+> with their blocs, widget tests and golden tests, and sync with Supabase
+> (email sign-in, row-level security, offline outbox, conflict log). The
+> app lock, secure storage and the accessibility audit follow in stage 5.
 
 ## What this project demonstrates
 
@@ -36,12 +37,12 @@ connection.
 | Accessibility | WCAG AA contrast checked by a unit test, 200% text scale tested, tap target and label guidelines tested, charts described to screen readers | Screens done; full audit in stage 5 |
 | Localization | English, German, Turkish with gen-l10n; amounts and dates per locale | Done for all screens |
 | Local database | Drift (SQLite), WASM on the web; money as integer minor units | Done |
-| Offline sync | Outbox, last-writer-wins with a conflict log, retry with backoff | Outbox in place; engine in stage 4 |
-| Backend | Supabase tables, row-level security, migrations in this repo | Stage 4 |
+| Offline sync | Outbox, pull then push by a server sequence, last-writer-wins with a conflict log, retry with backoff and jitter | Done |
+| Backend | Supabase tables, row-level security, a last-writer-wins trigger, migrations in this repo, tested on Postgres in CI | Done |
 | Security | Biometric lock (local_auth), flutter_secure_storage | Stage 5 |
 | Error handling | Sealed `Result` and `Failure` types at repository boundaries | Done |
 | Multi-currency | ECB rates from Frankfurter, cached offline; sums kept per currency until converted | Done |
-| Testing | Unit, bloc, widget, golden, integration; 85% minimum coverage enforced in CI | Unit, bloc, widget and golden tests; integration tests in stage 6 |
+| Testing | Unit, bloc, widget, golden, database, integration; 85% minimum coverage enforced in CI | Unit, bloc, widget, golden and database tests; integration tests in stage 6 |
 | CI/CD | Format, analyze, test, coverage badge, goldens on macOS, Android APK, iOS build, web demo on GitHub Pages, fastlane lanes | CI and Pages in place; fastlane in stage 6 |
 
 ## Architecture
@@ -70,14 +71,42 @@ Dependencies point inwards: presentation and data know the domain, the
 domain knows neither. The object graph is built in
 [`lib/core/di/injection.dart`](lib/core/di/injection.dart).
 
-The sync flow diagram is added with stage 4.
+### Sync
+
+The local database is the source of truth; the app never waits for the
+network. Every save writes the record and an outbox entry in one
+transaction. When someone is signed in, `SyncBloc` runs the
+[`SyncEngine`](lib/features/sync/data/sync_engine.dart) after sign-in, two
+seconds after local changes, every five minutes and when the app returns
+to the foreground.
+
+```mermaid
+sequenceDiagram
+  participant UI as Screen
+  participant DB as Drift (SQLite)
+  participant E as SyncEngine
+  participant S as Supabase (Postgres + RLS)
+  UI->>DB: save record + outbox entry (one transaction)
+  Note over E: after sign-in, 2 s after changes,<br/>every 5 min, on resume
+  E->>S: pull rows with seq > last seen, per table
+  S-->>E: newer rows
+  E->>DB: write if newer (updated_at); log a conflict if a<br/>pending local change lost
+  E->>DB: read due outbox entries
+  E->>S: upsert in batches of 200
+  S->>S: trigger: ignore older updated_at, assign new seq
+  E->>DB: remove entries whose record did not change meanwhile
+  Note over E,S: network error: stop, keep the outbox;<br/>rejected batch: retry after 5 s × 2ⁿ (max 1 h, ±20%)
+```
+
+The rules, and the races they leave, are in
+[ADR-019](DECISIONS.md#adr-019-sync-protocol-server-sequence-last-writer-wins-pull-before-push).
 
 ## Project structure
 
 ```
 lib/
-  main.dart               reads config, registers dependencies, seeds demo data, runs the app
-  app.dart                MaterialApp.router: themes, locales, router
+  main.dart               reads config, starts Supabase (or seeds demo data), runs the app
+  app.dart                MaterialApp.router: themes, locales, router; sync for the app's lifetime
   core/
     config/               AppConfig from --dart-define, demo mode
     database/             Drift tables, AppDatabase, outbox, platform connection
@@ -93,11 +122,17 @@ lib/
     accounts/ categories/ transactions/ budget/ rates/
       domain/             entities and repository interfaces
       data/               Drift (and HTTP) implementations
+    sync/
+      domain/             AuthRepository, SyncRemote
+      data/               SyncEngine, Supabase auth and remote
+      presentation/       SyncBloc, sign-in page, settings section
     overview/ insights/ settings/
     */presentation/       pages, blocs and cubits
   core/presentation/      formatting, shared widgets, failure messages
   l10n/                   app_en.arb, app_de.arb, app_tr.arb (+ generated)
 drift_schemas/            schema snapshots for migration tests
+supabase/migrations/      server tables, trigger, row-level security
+supabase/tests/           database tests on Postgres (PGlite, run with Node)
 test/                     mirrors lib/
 test/goldens/             golden images (run on macOS, tag `golden`)
 docs/screenshots/         README screenshots
@@ -118,16 +153,42 @@ Run in demo mode (no backend, sample data):
 flutter run
 ```
 
-To sync with your own Supabase project, copy `.env.example` to `.env`, fill
-in the project URL and anon key, then:
+### Sync with your own Supabase project
 
-```bash
-flutter run --dart-define-from-file=.env
-```
+1. Create a project at [supabase.com](https://supabase.com) (the free plan
+   is enough).
+2. Create the tables: paste
+   [`supabase/migrations/20261206120000_ledger.sql`](supabase/migrations/20261206120000_ledger.sql)
+   into the SQL editor and run it, or with the Supabase CLI:
 
-`.env` is ignored by git. Only the public anon key goes into the app; row
-level security protects the data. Setup of the Supabase project is
-documented with stage 4.
+   ```bash
+   supabase link --project-ref <your-project-ref>
+   ```
+
+   ```bash
+   supabase db push
+   ```
+
+3. Authentication: the email provider is on by default. With "Confirm
+   email" on, a new account signs in after following the link in the
+   email; turn it off for quick local testing.
+4. Copy `.env.example` to `.env` and fill in the project URL and the
+   publishable key (Project Settings → API Keys). Then:
+
+   ```bash
+   flutter run --dart-define-from-file=.env
+   ```
+
+`.env` is ignored by git. Only the publishable key goes into the app; it is
+public by design, and row-level security limits every user to their own
+rows. Never put a secret or `service_role` key in the app.
+
+With sync on, the app uses its own local database (`pocket_ledger_sync`),
+separate from the demo's, so sample data can never reach an account
+([ADR-021](DECISIONS.md#adr-021-demo-data-never-syncs)). Data entered
+before signing in is added to the first account that signs in; signing out
+removes the data from the device
+([ADR-022](DECISIONS.md#adr-022-local-data-belongs-to-one-user-sign-out-removes-it)).
 
 The web build runs SQLite as WebAssembly. `web/sqlite3.wasm` and
 `web/drift_worker.js` are pinned to the `sqlite3` and `drift` package
@@ -163,12 +224,26 @@ use the filters and search, set budget limits and manage accounts and
 categories. Golden tests render the four tabs in light and dark, English
 and German ([ADR-017](DECISIONS.md#adr-017-golden-tests-on-macos-only-with-real-fonts-and-a-tolerance)).
 
+Sync is tested at three levels. The engine runs two simulated devices
+against an in-memory server with the same rules as the real one (sequence,
+last-writer-wins): offline edits, conflicts both ways, paging, batches,
+backoff, rejected tables, an expired session. The Supabase adapters are
+tested against recorded HTTP responses. The SQL migration runs on real
+Postgres (PGlite, Postgres compiled to WebAssembly) with a stand-in `auth`
+schema, which checks row-level security, the trigger and the constraints
+([ADR-023](DECISIONS.md#adr-023-the-migration-is-tested-on-postgres-with-pglite)):
+
+```bash
+cd supabase/tests && npm ci && npm test
+```
+
 ## CI/CD
 
 - **[CI](.github/workflows/ci.yml)**: format, `flutter analyze --fatal-infos`,
   tests with an 85% coverage minimum, coverage badge; a release APK (signed
   with the debug key, for testing only) as a build artifact; an iOS release
-  build without code signing; golden tests in a macOS job.
+  build without code signing; golden tests in a macOS job; the SQL
+  migration and its row-level security on Postgres.
 - **[Web demo](.github/workflows/pages.yml)**: every push to `main` builds
   the web app in demo mode and publishes it to GitHub Pages.
 
@@ -187,6 +262,16 @@ and German ([ADR-017](DECISIONS.md#adr-017-golden-tests-on-macos-only-with-real-
   ([ADR-010](DECISIONS.md#adr-010-money-as-integer-minor-units-one-currency-per-account)).
 - **Daily ECB reference rates**, not the rate a bank charged
   ([ADR-015](DECISIONS.md#adr-015-exchange-rates-from-frankfurter-cached-for-12-hours)).
+- **Sync is last-writer-wins per record**, by the device's clock. A device
+  with a wrong clock can win or lose against the true order. Losing local
+  changes are kept in a conflict log on the device, which the settings
+  only count; there is no screen to view or restore them yet.
+- **Sync is not live.** Other devices' changes arrive on the next run (on
+  resume, after local changes, or every five minutes), not through
+  Supabase Realtime.
+- **Two rare races** in the sync protocol are accepted and documented in
+  [ADR-019](DECISIONS.md#adr-019-sync-protocol-server-sequence-last-writer-wins-pull-before-push).
+- **Signing out loses unsent changes.** The confirmation says how many.
 
 ## Development process
 

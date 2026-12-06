@@ -8,12 +8,12 @@ Contents:
 1. [Stage 1: startup, design system, navigation](#stage-1-startup-design-system-navigation)
 2. [Stage 2: domain, Drift, repositories](#stage-2-domain-drift-repositories)
 3. [Stage 3: screens, blocs, widget and golden tests](#stage-3-screens-blocs-widget-and-golden-tests)
-4. Stage 4: sync with Supabase (coming)
+4. [Stage 4: sync with Supabase](#stage-4-sync-with-supabase)
 5. Stage 5: app lock, secure storage, localization, accessibility (coming)
 6. Stage 6: web demo and release (coming)
 
-At the end: "What happens when a transaction is added" (from stage 4) and
-[interview questions](#interview-questions).
+At the end: [what happens when a transaction is added](#what-happens-when-a-transaction-is-added)
+and [interview questions](#interview-questions).
 
 ---
 
@@ -392,6 +392,177 @@ flutter test --tags golden --update-goldens
 
 ---
 
+## Stage 4: sync with Supabase
+
+### The server: one migration
+
+[`supabase/migrations/20261206120000_ledger.sql`](supabase/migrations/20261206120000_ledger.sql)
+creates the four tables with the same columns as Drift, in snake case,
+plus two:
+
+- `user_id uuid default auth.uid()`: the client never sends it; Postgres
+  fills it from the signed-in user's token.
+- `seq bigint`: set by the trigger from one shared sequence on every write.
+
+The trigger `ledger_before_write` does three things before each insert or
+update: refuses a change of `user_id`, skips an update whose `updated_at`
+is older than the stored row's (by returning `NULL`, which makes Postgres
+write nothing), and assigns the next `seq`. Row-level security allows
+`select`, `insert` and `update` where `user_id = (select auth.uid())`; the
+`authenticated` role has no `delete` privilege, so deletes can only be
+tombstones. `anon` has no privileges at all.
+
+The migration is tested on real Postgres:
+[`supabase/tests/rls_test.mjs`](supabase/tests/rls_test.mjs) runs it on
+PGlite with a small stand-in for Supabase's `auth` schema and switches
+between two users and `anon` (ADR-023).
+
+### The client: interfaces in `domain/`, Supabase in `data/`
+
+```
+features/sync/
+  domain/   AuthRepository, AuthUser, SyncRemote, SyncException
+  data/     SyncEngine, sync_tables.dart,
+            SupabaseAuthRepository, SupabaseSyncRemote
+  presentation/  SyncBloc, SignInCubit, SignInPage, SyncSection
+```
+
+[`SyncRemote`](lib/features/sync/domain/sync_remote.dart) has two
+methods, `push(table, records)` and `pull(table, afterSeq:, limit:)`, and
+one error type with three kinds: `network`, `unauthorized` and
+`rejected`. [`SupabaseSyncRemote`](lib/features/sync/data/supabase_sync_remote.dart)
+maps them to PostgREST calls (`upsert` with `onConflict: 'id'`, and
+`select().gt('seq', n).order('seq').limit(200)`) and maps Postgres and
+HTTP errors to the three kinds. Everything above it works with plain maps,
+so the engine tests use [`FakeSyncRemote`](test/helpers/fake_sync_remote.dart),
+an in-memory server that follows the same two rules as the trigger.
+
+[`sync_tables.dart`](lib/features/sync/data/sync_tables.dart) describes
+each synced Drift table once: how to find rows by id, write them, and turn
+a row into server columns and back (camel case to snake case; `user_id` and
+`seq` are dropped on the way in). Adding a synced table is one entry in
+`syncTables`.
+
+### One run of the engine
+
+[`SyncEngine.sync()`](lib/features/sync/data/sync_engine.dart):
+
+1. **Pull** each table, in the order accounts, categories, transactions,
+   budget limits. For each record: if there is no local row, write it; if
+   the remote `updated_at` is not newer, skip it (often it is our own push
+   coming back); otherwise write it, and if the record also has an outbox
+   entry, the local change lost: log both versions in `sync_conflicts` and
+   drop the entry. The page and the new cursor are written in one
+   transaction, so a crash cannot skip records.
+2. **Push** the outbox entries that are due (no `next_attempt_at`, or one
+   in the past), per table, 200 at a time. After a successful batch, each
+   entry is removed only if the record still has the `updated_at` that was
+   sent. On a rejected batch, each entry gets `attempts + 1` and a
+   `next_attempt_at` from `backoff()`; on a network or session error the
+   run stops.
+3. If nothing was rejected, store `last_synced_at`.
+
+Records written by a pull do not go through the repositories, so they do
+not enter the outbox and are never sent back.
+
+### When it runs: `SyncBloc`
+
+[`SyncBloc`](lib/features/sync/presentation/sync_bloc.dart) lives as long
+as the app (created in `app.dart`, only when sync is configured). It
+listens to three streams: the signed-in user, the number of outbox entries
+and the number of conflicts. It runs the engine:
+
+- when a user signs in (after `prepareFor`, see ADR-022),
+- two seconds after the outbox count goes up (`debounce`, so a burst of
+  edits goes out together),
+- every five minutes,
+- when the app returns to the foreground (`AppLifecycleListener`), and
+- on "Sync now".
+
+`SyncRequested` uses `droppable()`: a request while a run is going is
+ignored, so runs never overlap. The bloc turns the run's error kind into a
+phase for the settings screen: `idle`, `syncing`, `offline`, `rejected` or
+`signInAgain`. Sign-out waits for a running sync before removing the local
+data, so a run cannot write records back afterwards, and `close()` waits
+for it too.
+
+### Sign-in and settings
+
+[`SignInPage`](lib/features/sync/presentation/sign_in_page.dart) is a
+full-screen dialog route (`/settings/sign-in`) with one form for signing
+in and creating an account. The fields use autofill hints (email, password
+or new password), so password managers work. The email and password
+length are checked on submit, before anything is sent; server errors come
+back as `AuthFailure` with a reason and are shown in the user's language.
+On success the page closes; the `SyncBloc` sees the new user through
+`watchUser()`.
+
+The settings page shows [`SyncSection`](lib/features/sync/presentation/sync_section.dart):
+the account, the status line, the number of changes waiting and of
+conflicts, "Sync now" and "Sign out". Sign-out asks first and says how many
+changes would be lost. In demo mode the section only explains that sync
+needs a Supabase project.
+
+### Keeping the demo out of sync
+
+ADR-021 in short: demo mode opens a different database file than sync
+mode, the seeder clears the outbox after seeding, and demo mode registers
+no auth repository or engine, so `BlocFactory.sync()` returns `null` and no
+`SyncBloc` exists. A test checks that the two modes never share a
+database, and the seeder test checks that the outbox is empty after
+seeding.
+
+### Tests
+
+- Engine: two simulated devices on one fake server, covering offline edits
+  on both, conflicts in both directions, tombstones, paging, batching, a
+  save during a push, network loss with backoff, a rejected table that
+  does not block the others, an expired session, and data ownership.
+- Adapters: `SupabaseSyncRemote` and `SupabaseAuthRepository` against a
+  mock HTTP client with responses shaped like PostgREST's and GoTrue's.
+- `SyncBloc` with a fake auth repository and the real engine; `SignInCubit`
+  with `bloc_test`; widget tests for sign-in, sign-up with confirmation,
+  offline status, "Sync now" and sign-out.
+- SQL: row-level security, the trigger and the constraints on PGlite.
+- Drift migration from schema 1 to 2 (the two new sync tables), with data.
+
+---
+
+## What happens when a transaction is added
+
+From the tap on Save to another device, with sync on:
+
+1. **Editor.** `TransactionFormBloc` receives `FormSubmitted`
+   (`droppable`, so a double tap saves once), builds a `Transaction` with a
+   new UUID, and calls `TransactionRepository.save`.
+2. **Repository.** `DriftTransactionRepository.save` validates, then in one
+   SQLite transaction checks the account and category, writes the row with
+   `updated_at` from the clock, and inserts `('transactions', id)` into the
+   outbox.
+3. **Screens.** Every open screen watches Drift queries, so the list, the
+   overview totals and the budget update at once. The editor closes and
+   shows "Transaction saved". Nothing has touched the network.
+4. **Sync is scheduled.** The outbox count goes from 0 to 1; `SyncBloc`'s
+   debounced listener fires two seconds later and adds `SyncRequested`.
+5. **Pull.** The engine asks the server for each table's rows with a
+   higher `seq` than it has seen and applies the newer ones.
+6. **Push.** The outbox entry is due, so the engine reads the row, converts
+   it to server columns and upserts it. In Postgres the trigger checks that
+   the stored row is not newer and assigns a new `seq`; row-level security
+   checks that `user_id` is the signed-in user.
+7. **Done.** The row still has the `updated_at` that was sent, so the
+   outbox entry is removed. The settings show "No changes waiting" and the
+   new "Last synced" time.
+8. **Other device.** On its next run (on resume, after its own changes,
+   or within five minutes), its pull sees the new `seq`, finds no local
+   row, and writes it. Its screens update through the same Drift streams.
+
+Offline, the run stops at step 5 with a network error, the status says
+"Offline", and the entry waits; the next run after the connection is back
+sends it.
+
+---
+
 ## Interview questions
 
 **Why get_it without injectable?**
@@ -465,3 +636,43 @@ tolerance absorbs anti-aliasing differences between machines.
 Secrets never go in git. `.env.example` documents the keys, `.env` is
 ignored, and without values the app runs in demo mode, so neither CI nor
 the web demo needs secrets.
+
+**How does sync work, in one minute?**
+The local database is the truth. Each save writes the record and an
+outbox entry in one transaction. A run pulls each table's rows above the
+last server `seq` it saw, keeps the newer version by `updated_at`, and
+logs a conflict when a pending local change loses. Then it pushes the
+outbox in batches; a trigger on the server ignores older writes and gives
+each write a new `seq`. See ADR-019.
+
+**Why a server sequence and not timestamps to find changes?**
+Device clocks differ and can go backwards. The sequence is assigned by
+Postgres on write, so "everything after 1042" is exact, whatever the
+clocks say. Timestamps are only used to decide which of two versions is
+newer.
+
+**Why pull before push?**
+So conflicts are seen. If a local change is older than the server's
+version, pushing first would make the server skip it silently. Pulling
+first finds the newer version while the local change is still in the
+outbox, so both versions can go to the conflict log.
+
+**What if the app is killed during a sync?**
+Nothing is lost. Pull pages and their cursor are written in one
+transaction. Outbox entries are only removed after the server accepted
+them, and pushes are idempotent upserts, so sending one twice is harmless.
+
+**What happens to my data when I sign out?**
+It is removed from the device after any running sync finishes; it stays in
+the account. The dialog warns about changes that were not sent yet. A
+different user signing in on the same device never receives or uploads
+the previous user's data (ADR-022).
+
+**How do you test row-level security without a Supabase project?**
+The migration runs on PGlite, real Postgres in WebAssembly, with a
+stand-in for Supabase's roles and `auth.uid()`. The test switches between
+two users and `anon` and checks what each can read and write (ADR-023).
+
+**How does the demo stay out of sync?**
+Different database file, an emptied outbox after seeding, and no sync
+engine registered in demo mode (ADR-021). Any one of them would be enough.

@@ -109,15 +109,20 @@ the old imports, so it is excluded from analysis.
 **Context.** The app must work fully offline and without any Supabase key,
 and the public web demo must not need a backend.
 
-**Decision.** `AppConfig` reads `SUPABASE_URL` and `SUPABASE_ANON_KEY` from
+**Decision.** `AppConfig` reads `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` from
 `--dart-define` (or `--dart-define-from-file=.env`). If either is empty the
 app runs in demo mode: local data only, sync off, and a banner saying so.
 The repository holds only `.env.example`; `.env` is ignored by git.
 
 **Consequences.** Anyone can clone and run the app, and CI and the web
-demo need no secrets. The anon key is a public client key; data is
+demo need no secrets. The publishable key (called the anon key before
+Supabase's 2025 API keys; a legacy anon key works in its place) is a
+public client key; data is
 protected by row-level security (stage 4), and the `service_role` key is
 never used in the app.
+
+*Amended in stage 4:* the variable was `SUPABASE_ANON_KEY`; it was renamed
+when `supabase_flutter` deprecated `anonKey` for `publishableKey`.
 
 ## ADR-008: Database encryption is optional, not in the first version
 
@@ -333,3 +338,131 @@ reused.
 
 **Consequences.** Widget tests run the real repositories on SQLite and stay
 deterministic. The repository interfaces have a few more methods.
+
+## ADR-019: Sync protocol: server sequence, last writer wins, pull before push
+
+**Context.** Several devices edit the same ledger, often offline. The
+protocol has to be simple enough to explain and test, lose nothing
+silently, and work with plain PostgREST requests (no custom server code).
+
+**Decision.**
+
+- **Change feed.** Every server table has a `seq` column, set from one
+  shared Postgres sequence by a `BEFORE INSERT OR UPDATE` trigger. A device
+  keeps the highest `seq` it has seen per table and pulls
+  `seq > last ORDER BY seq LIMIT 200` until a page is short. Client
+  clocks play no part in finding changes.
+- **Last writer wins, on the server.** The same trigger skips an update
+  whose `updated_at` is older than the stored row's (it returns `NULL`),
+  so a device that comes back online late cannot overwrite a newer
+  change. Pushes are idempotent upserts by id.
+- **Pull, then push.** A run pulls every table first. If a newer remote
+  version arrives for a record that still has a local change in the
+  outbox, the local version lost: both versions go into the `sync_conflicts`
+  table as JSON and the outbox entry is removed. Pushing first would let
+  the server drop the older change without a trace.
+- **Outbox removal.** After a successful batch, an entry is removed only
+  if the record's `updated_at` still equals what was sent. A save during
+  the push re-queues the record, and the newer state goes out next run.
+- **Failures.** A network error or an invalid session stops the run; the
+  outbox keeps everything. A batch the server rejects (a constraint, for
+  example) is retried after 5 s × 2ⁿ, capped at one hour, with ±20%
+  jitter so devices do not retry in step, and does not hold up other
+  tables. `last_synced_at` is only set by a run with nothing rejected.
+- **No deletes on the server.** Deletes are tombstones (`deleted_at`), as
+  locally (ADR-013); the role has no `DELETE` privilege.
+
+**Consequences.** The whole protocol is two queries per table and one
+trigger, and both sides are tested with the same rules (an in-memory
+fake server in Dart, the real trigger on Postgres). Known gaps, accepted
+because each write is one short single-statement transaction:
+
+- A transaction that takes a `seq` and commits after a later `seq` is
+  already visible could be skipped by a device that pulled in between.
+  The window is a few milliseconds; the row comes back on its next
+  change.
+- A newer write from another device that lands between our pull and our
+  push is kept by the server (the trigger skips our older push), but our
+  device does not log a conflict for it; the next pull brings the newer
+  version.
+- Last writer wins compares device clocks (`updated_at`). A device with a
+  clock far off wins or loses against the real order.
+
+Supabase Realtime, a vector-clock or CRDT design, and per-field merging
+were left out as more machinery than a personal ledger needs.
+
+## ADR-020: Email and password sign-in with Supabase Auth
+
+**Context.** Sync needs an account. The app has no web server of its own,
+and the sign-in has to work on iOS, Android and the web.
+
+**Decision.** Supabase Auth with email and password, behind an
+`AuthRepository` interface. The session is restored by `supabase_flutter`
+at start, so `currentUser` is known without a request. Auth errors are
+mapped from GoTrue's error codes to an `AuthFailureReason` and shown in
+the user's language. A sign-up that needs email confirmation returns
+`confirmationSent`; the user follows the link, then signs in. The
+publishable (anon) key is the only key in the app; row-level security
+limits each user to rows with `user_id = auth.uid()`.
+
+**Consequences.** No deep links or OAuth redirect configuration per
+platform. Social sign-in, magic links and password reset can be added
+behind the same interface later. Password reset is not in the app yet.
+
+## ADR-021: Demo data never syncs
+
+**Context.** The demo seeds six months of sample data. If the same
+database were later used with sync, the sample data would be pushed into
+a real account, because every seeded record has an outbox entry.
+
+**Decision.** Two separate guards:
+
+1. Demo mode and sync use different local databases
+   (`AppConfig.databaseName`: `pocket_ledger` and `pocket_ledger_sync`).
+   A device or browser that ran the demo starts with an empty database
+   when sync is configured.
+2. The demo seeder clears the outbox after seeding, so even its own
+   database has nothing queued. Demo mode registers no sync engine at all.
+
+**Consequences.** Sample data cannot reach a server through either path.
+Switching a build between demo and sync mode does not move data between
+them, which is the point.
+
+## ADR-022: Local data belongs to one user; sign-out removes it
+
+**Context.** Data entered before signing in should not be lost, and one
+user's data must never be pushed into another user's account on a shared
+device.
+
+**Decision.** The `sync_state` table stores the owner's user id. On
+sign-in, `SyncEngine.prepareFor(userId)` adopts data that has no owner
+(entered before any sign-in) and pushes it with everything else; if the
+data belongs to someone else, it is removed first. Signing out waits for
+a running sync, signs out, then removes all synced records, the outbox,
+the conflict log and the sync state. The confirmation dialog says how many
+changes have not been sent yet.
+
+**Consequences.** The next user starts clean, and the previous user's data
+comes back from the server when they sign in again. Unsent changes are lost
+on sign-out; the dialog warns about them.
+
+## ADR-023: The migration is tested on Postgres with PGlite
+
+**Context.** Row-level security and the trigger carry the server's rules.
+A mistake there leaks data or loses writes, and Dart tests with a fake
+server cannot catch it. The Supabase CLI's local stack needs Docker, which
+is slow to start in CI and not installed on the development machine.
+
+**Decision.** `supabase/tests/rls_test.mjs` runs the migrations on PGlite,
+which is real Postgres compiled to WebAssembly and run in Node. A small
+stand-in creates Supabase's roles (`anon`, `authenticated`), `auth.users`
+and `auth.uid()` (read from `request.jwt.claim.sub`, as Supabase does).
+The tests switch role and user per statement and check that each user sees
+and writes only their own rows, that `anon` sees nothing, that ownership
+cannot change, that deletes are refused, that an older update is skipped
+and a newer one gets a new `seq`, and the column constraints. A CI job
+runs them on every push.
+
+**Consequences.** The server rules run in about a second without Docker.
+The stand-in is not Supabase itself: the real auth service and PostgREST
+are not involved, so the adapter tests cover the HTTP side separately.
