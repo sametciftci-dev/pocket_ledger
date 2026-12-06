@@ -26,7 +26,7 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: dart format --output=none --set-exit-if-changed lib test tool integration_test test_driver
       - run: flutter analyze --fatal-infos
       - name: Check web/ SQLite files match the package versions
         run: dart run tool/check_web_assets.dart
@@ -68,6 +68,31 @@ jobs:
           name: pocket_ledger-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 14
+
+  integration:
+    name: Integration test (web, Chrome)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter pub get
+      # The runner image ships Chrome and a matching chromedriver.
+      - name: Start chromedriver
+        run: |
+          "$CHROMEWEBDRIVER/chromedriver" --port=4444 &
+          sleep 2
+      # The whole app in Chrome: SQLite as WebAssembly in browser storage,
+      # real preferences, demo data, a restart. Locally the same test runs
+      # on a simulator or device with `flutter test integration_test`.
+      - run: >-
+          flutter drive
+          --driver=test_driver/integration_test.dart
+          --target=integration_test/app_test.dart
+          -d web-server --browser-name=chrome --headless
 
   database:
     name: Database migrations and row-level security
